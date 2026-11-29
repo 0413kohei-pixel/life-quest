@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LIFE QUEST">
+<title>LIFE QUEST - 拠点建築×収集RPG</title>
+<style>
+  :root {
+    --bg-dark: #060913;
+    --card-bg: #111827;
+    --card-border: #1f2937;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent-gold: #fbbf24;
+    --accent-blue: #38bdf8;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-purple: #a855f7;
+    --accent-pink: #ec4899;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    padding: 12px;
+    padding-bottom: 92px;
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 1.45;
+  }
+
+  /* 上部ナビゲーションタブ */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: #0d1322;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid #1e293b;
+    margin-bottom: 10px;
+    position: sticky;
+    top: 8px;
+    z-index: 90;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-sub);
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(2, 132, 199, 0.45);
+  }
+
+  .tab-badge {
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 0 5px;
+    border-radius: 8px;
+  }
+
+  /* クールなダークファンタジー・拠点ビジュアルキャンバス */
+  .town-viewport {
+    background: #14361d;
+    border: 2px solid var(--accent-gold);
+    border-radius: 16px;
+    height: 235px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    image-rendering: pixelated;
+  }
+
+  .town-viewport svg, .dex-art svg, .gacha-pull-card svg {
+    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+  }
+
+  .town-hud-top {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .level-pill {
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+
+  .streak-pill {
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .town-hud-bottom {
+    position: absolute;
+    bottom: 6px;
+    left: 10px;
+    right: 10px;
+    background: rgba(9, 13, 22, 0.88);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    z-index: 10;
+  }
+
+  /* 常時表示の大目標バー */
+  .global-goal-strip {
+    background: linear-gradient(135deg, #17153b, #2e1065);
+    border: 1px solid rgba(168, 85, 247, 0.7);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.15);
+  }
+
+  .ggs-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+  }
+
+  .ggs-title {
+    font-weight: 800;
+    color: #f3e8ff;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ggs-edit {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #fff;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .ggs-numbers {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .progress-bg {
+    background: #090d16;
+    border: 1px solid #1e293b;
+    height: 8px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .progress-fill-goal {
+    background: linear-gradient(90deg, #a855f7, #ec4899);
+    height: 100%;
+    transition: width 0.4s;
+  }
+
+  /* 素材＆通貨インベントリバー */
+  .inventory-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .inv-item {
+    background: var(--card-bg);
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .inv-label {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+  }
+
+  .inv-val {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  /* 復帰ボーナスバナー */
+  .comeback-banner {
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* タブパネル制御 */
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* 1タップ事後報告（逆タスク）パネル */
+  .quick-log-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #e0f2fe;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .quick-btn {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #fff;
+    padding: 9px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s;
+  }
+
+  .quick-btn:active {
+    transform: scale(0.95);
+    background: rgba(56, 189, 248, 0.3);
+  }
+
+  /* ご褒美＆リアルお小遣いバー */
+  .rewards-dual {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .reward-box {
+    background: var(--card-bg);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .reward-box.time { border-color: rgba(16, 185, 129, 0.55); }
+  .reward-box.money { border-color: rgba(251, 191, 36, 0.55); }
+
+  .rb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .rb-title {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    font-weight: bold;
+  }
+
+  .rb-value {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .rb-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .rb-btn {
+    padding: 7px 2px;
+    border: none;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .rb-btn.green { background: var(--accent-green); color: #000; }
+  .rb-btn.green-outline { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--accent-green); color: #6ee7b7; }
+  .rb-btn.gold { background: var(--accent-gold); color: #000; }
+  .rb-btn.gold-outline { background: rgba(251, 191, 36, 0.16); border: 1px solid var(--accent-gold); color: #fde68a; }
+  .rb-btn:disabled { background: #1f2937; border-color: transparent; color: #4b5563; cursor: not-allowed; }
+
+  /* 運命ルーレットボタン */
+  .roulette-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .roulette-btn {
+    flex: 1;
+    background: linear-gradient(90deg, #7e22ce, #db2777);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(219, 39, 119, 0.35);
+  }
+
+  /* クエストリスト */
+  .quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quest-item {
+    background: var(--card-bg);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+
+  .quest-item.boosted {
+    border: 2px solid var(--accent-pink);
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.35);
+  }
+
+  .quest-item.completed {
+    opacity: 0.48;
+    border-color: var(--accent-green);
+  }
+
+  .quest-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .check-circle {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: transparent;
+    flex-shrink: 0;
+  }
+
+  .quest-item.completed .check-circle {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #fff;
+  }
+
+  .quest-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .quest-item.completed .quest-name {
+    text-decoration: line-through;
+    color: var(--text-sub);
+  }
+
+  .quest-meta {
+    font-size: 0.72rem;
+    color: var(--accent-gold);
+    margin-top: 2px;
+  }
+
+  /* クラフト建築カード */
+  .craft-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .craft-card {
+    background: var(--card-bg);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .craft-info { flex: 1; }
+  .craft-name { font-size: 0.98rem; font-weight: 800; color: #fff; }
+  .craft-lv { color: var(--accent-gold); font-size: 0.82rem; margin-left: 6px; }
+  .craft-effect { font-size: 0.75rem; color: #6ee7b7; margin: 2px 0 4px; }
+  .craft-cost { font-size: 0.75rem; color: var(--text-sub); }
+
+  .craft-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .craft-btn:disabled {
+    background: #1f2937;
+    color: #4b5563;
+    cursor: not-allowed;
+  }
+
+  /* コレクション図鑑＆高速ガチャ */
+  .gacha-banner {
+    background: radial-gradient(circle at top, #311042 0%, #0f172a 100%);
+    border: 1.5px solid var(--accent-gold);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .gacha-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .gacha-btn {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 8px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    transition: transform 0.08s;
+  }
+
+  .gacha-btn.multi {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+  }
+
+  .gacha-btn:active { transform: scale(0.95); }
+
+  .gacha-btn:disabled {
+    background: #1f2937;
+    color: #4b5563;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .dex-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .dex-card {
+    background: var(--card-bg);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .dex-card.unlocked.rarity-R { border-color: #38bdf8; }
+  .dex-card.unlocked.rarity-SR {
+    border: 1.5px solid #fbbf24;
+    background: linear-gradient(145deg, #111827, #3b1d06);
+  }
+  .dex-card.unlocked.rarity-SSR {
+    border: 1.5px solid #ec4899;
+    background: linear-gradient(135deg, #2e1065, #1e3a8a, #422006);
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.45);
+  }
+
+  .dex-filter-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+  }
+
+  .dex-filter-btn {
+    background: #111827;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .dex-filter-btn.active {
+    background: var(--accent-blue);
+    color: #000;
+    border-color: var(--accent-blue);
+  }
+
+  .dex-card.buddy-selected {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+  }
+
+  .dex-art {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+
+  .dex-card.locked .dex-art {
+    filter: brightness(0) invert(0.22);
+  }
+
+  .dex-name {
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dex-rarity {
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* 達成カレンダー振り返りUI */
+  .calendar-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .cal-nav-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+
+  .cal-weekday {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+    padding-bottom: 4px;
+  }
+
+  .cal-day {
+    aspect-ratio: 1 / 1;
+    background: #090d16;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .cal-day.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .cal-day.has-logs {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: var(--accent-green);
+    color: #fff;
+  }
+
+  .cal-day.selected {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 1px;
+  }
+
+  .cal-dot {
+    font-size: 0.58rem;
+    color: #6ee7b7;
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .cal-log-box {
+    margin-top: 10px;
+    background: #090d16;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.8rem;
+  }
+
+  .cal-log-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px dashed #1e293b;
+  }
+
+  .cal-log-item:last-child {
+    border-bottom: none;
+  }
+
+  /* 連打ガチャ結果グリッド */
+  .gacha-results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 52vh;
+    overflow-y: auto;
+    margin: 10px 0 14px;
+    padding: 2px;
+  }
+
+  .gacha-results-grid.single {
+    grid-template-columns: 1fr;
+  }
+
+  .gacha-pull-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    animation: cardPop 0.22s ease-out;
+  }
+
+  .gacha-pull-card.SR { border: 1.5px solid #fbbf24; background: linear-gradient(145deg, #0f172a, #422006); }
+  .gacha-pull-card.SSR { border: 2px solid #ec4899; background: linear-gradient(135deg, #311042, #1e3a8a); box-shadow: 0 0 15px rgba(236,72,153,0.5); }
+
+  @keyframes cardPop {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* 下部固定追加ボタン */
+  .fab-add {
+    position: fixed;
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    max-width: 596px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, #1d4ed8, #0284c7);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45);
+    cursor: pointer;
+    z-index: 80;
+  }
+
+  /* モーダル */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: var(--card-bg);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 430px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.76rem; color: var(--text-sub); margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px; border-radius: 8px;
+    border: 1px solid #334155; background: #090d16; color: #fff; font-size: 0.92rem;
+  }
+
+  .weekday-selector { display: flex; gap: 4px; }
+  .day-chip {
+    flex: 1; padding: 7px 0; text-align: center; border-radius: 7px;
+    border: 1px solid #334155; background: #090d16; color: var(--text-sub);
+    font-size: 0.8rem; font-weight: bold; cursor: pointer;
+  }
+  .day-chip.selected { background: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
+
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-cancel { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: transparent; color: var(--text-sub); font-weight: bold; cursor: pointer; }
+  .btn-save { flex: 1; padding: 10px; border-radius: 8px; border: none; background: var(--accent-blue); color: #000; font-weight: 900; cursor: pointer; }
+
+  /* 紙吹雪キャンバス */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 400;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 185, 129, 0.96);
+    color: #fff;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 350;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+</style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ナビゲーションタブ -->
+  <div class="nav-tabs">
+    <button type="button" class="nav-tab active" data-tab="quest">⚔️ 行動・任務</button>
+    <button type="button" class="nav-tab" data-tab="craft">⚒️ 拠点クラフト</button>
+    <button type="button" class="nav-tab" data-tab="dex">
+      <span>🐉 図鑑・召喚</span>
+      <span class="tab-badge" id="gachaReadyBadge" style="display:none;">引ける!</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="goal">🎯 目標・設定</button>
+  </div>
+
+  <!-- ダークファンタジー・拠点ビジュアル画面（常時表示） -->
+  <div class="town-viewport" id="townViewport">
+    <div class="town-hud-top">
+      <div class="level-pill" id="heroLevelPill">Lv.1 無銘の旅人</div>
+      <div class="streak-pill" id="streakPill" style="cursor:pointer;" title="タップで達成カレンダーを開く">🔥 0日連続 📅</div>
+    </div>
+    <div id="townSvgContainer" style="width:100%; height:100%;"></div>
+    <div class="town-hud-bottom">
+      <span id="buddyStatusText">相棒：アビススライム (Lv.1)</span>
+      <span id="expHudText" style="color:#38bdf8; font-weight:bold;">EXP 0/100</span>
+    </div>
+  </div>
+
+  <!-- 常時表示：大目標（独立・資産形成など）達成ゲージ -->
+  <div class="global-goal-strip">
+    <div class="ggs-top">
+      <div class="ggs-title">🎯 <span id="goalNameDisplay">独立・資産形成目標</span></div>
+      <button type="button" class="ggs-edit" id="btnOpenGoalTop">数値を更新</button>
+    </div>
+    <div class="ggs-numbers">
+      <div>
+        <span id="goalCurrentDisplay">250</span><span id="goalUnitDisplay" style="font-size:0.75rem; font-weight:normal; margin-left:2px;">万円</span>
+        <span style="font-size:0.72rem; color:#cbd5e1; font-weight:normal;"> / 目標 <span id="goalTargetDisplay">1000</span><span id="goalUnitDisplay2">万円</span></span>
+      </div>
+      <span id="goalPercentDisplay" style="color:#f0abfc; font-size:0.85rem;">25%</span>
+    </div>
+    <div class="progress-bg" style="height:8px; margin-top:2px;">
+      <div class="progress-fill-goal" id="goalBar"></div>
+    </div>
+  </div>
+
+  <!-- 素材＆クリスタルインベントリ -->
+  <div class="inventory-bar">
+    <div class="inv-item">
+      <div class="inv-label">🪵 木材</div>
+      <div class="inv-val" id="matWood">0</div>
+    </div>
+    <div class="inv-item">
+      <div class="inv-label">🪨 鉄鉱石</div>
+      <div class="inv-val" id="matIron">0</div>
+    </div>
+    <div class="inv-item">
+      <div class="inv-label">💎 ダイヤ</div>
+      <div class="inv-val" id="matDiamond">0</div>
+    </div>
+    <div class="inv-item" style="border-color: var(--accent-purple);">
+      <div class="inv-label">🔮 召喚石</div>
+      <div class="inv-val" id="matCrystal" style="color:#e9d5ff;">0</div>
+    </div>
+  </div>
+
+  <!-- サボり復帰ボーナス表示 -->
+  <div class="comeback-banner" id="comebackBanner">
+    <span>⚡ 休養パワー充填中！次の行動は【素材＆召喚石 2倍】！</span>
+  </div>
+
+  <!-- ==================== タブ1：行動・任務 ==================== -->
+  <div class="tab-panel active" id="panel-quest">
+
+    <!-- 1タップ事後報告（予定なしでも押せる逆タスク） -->
+    <div class="quick-log-card">
+      <div class="card-title-row">
+        <div class="card-title">⚡ やったこと事後報告（1タップ即報酬）</div>
+        <span style="font-size:0.7rem; color:#94a3b8;">予定外でもOK</span>
+      </div>
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" id="qBtn1">📦 出品・梱包・仕入</button>
+        <button type="button" class="quick-btn" id="qBtn2">💪 筋トレ・健康習慣</button>
+        <button type="button" class="quick-btn" id="qBtn3">📝 事務・片付け完了</button>
+        <button type="button" class="quick-btn" id="qBtn4">🏠 家族サービス・休息</button>
+      </div>
+    </div>
+
+    <!-- ご褒美時間＆リアルお小遣い貯金箱（4パターン消費） -->
+    <div class="rewards-dual">
+      <div class="reward-box time">
+        <div class="rb-header">
+          <div class="rb-title">🎁 YouTube / SNS 自由時間</div>
+          <div class="rb-value"><span id="rewardTimeVal">0</span> <span style="font-size:0.78rem; font-weight:normal;">分</span></div>
+        </div>
+        <div class="rb-btn-grid">
+          <button type="button" class="rb-btn green" id="useTimeBtn1">5分使う</button>
+          <button type="button" class="rb-btn green" id="useTimeBtn2">10分使う</button>
+          <button type="button" class="rb-btn green" id="useTimeBtn3">15分使う</button>
+          <button type="button" class="rb-btn green-outline" id="useTimeCustomBtn">指定分</button>
+        </div>
+      </div>
+      <div class="reward-box money">
+        <div class="rb-header">
+          <div class="rb-title">💰 自分への自由お小遣い</div>
+          <div class="rb-value"><span id="rewardMoneyVal">0</span> <span style="font-size:0.78rem; font-weight:normal;">円</span></div>
+        </div>
+        <div class="rb-btn-grid">
+          <button type="button" class="rb-btn gold" id="useMoneyBtn1">200円</button>
+          <button type="button" class="rb-btn gold" id="useMoneyBtn2">500円</button>
+          <button type="button" class="rb-btn gold" id="useMoneyBtn3">1,000円</button>
+          <button type="button" class="rb-btn gold-outline" id="useMoneyCustomBtn">指定円</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 迷った時の運命ルーレット -->
+    <div class="roulette-bar">
+      <button type="button" class="roulette-btn" id="btnSpinRoulette">🎲 迷ったら運命ルーレット（選ばれた任務は報酬2倍！）</button>
+    </div>
+
+    <!-- 今日のクエスト一覧 -->
+    <div class="card-title-row" style="margin-top:8px;">
+      <div class="card-title" id="todayQuestHeader">⚔️ 今日のクエスト</div>
+      <button type="button" id="btnResetRepeating" style="background:none; border:1px solid #38bdf8; color:#38bdf8; font-size:0.7rem; padding:3px 8px; border-radius:6px; cursor:pointer;">繰り返しリセット</button>
+    </div>
+    <div class="quest-list" id="todayQuestList"></div>
+  </div>
+
+  <!-- ==================== タブ2：マイクラ風 拠点クラフト ==================== -->
+  <div class="tab-panel" id="panel-craft">
+    <div class="card-title-row">
+      <div class="card-title">⚒️ 拠点の建築・グレードアップ</div>
+      <span style="font-size:0.75rem; color:#fbbf24;" id="townProsperityText">拠点総合Lv.1</span>
+    </div>
+    <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
+      施設を建てると上の拠点に「溶鉱炉・パワーラックジム・黄金金庫・王城」が出現して見た目とバフが進化する！
+    </p>
+    <div class="craft-grid" id="craftList"></div>
+  </div>
+
+  <!-- ==================== タブ3：コレクション図鑑・高速召喚 ==================== -->
+  <div class="tab-panel" id="panel-dex">
+    <div class="gacha-banner">
+      <div style="font-size:0.8rem; color:#e9d5ff; font-weight:bold;">✨ N:55% / R:30% / SR:12% / SSR:3%（全100種） ✨</div>
+      <div style="font-size:1.3rem; font-weight:900; color:#fbbf24; margin:4px 0;">所持クリスタル：<span id="gachaCrystalCount">0</span> 個</div>
+      <div class="gacha-btn-row">
+        <button type="button" class="gacha-btn" id="pullGacha1Btn">⚡ 1回召喚 (100個)</button>
+        <button type="button" class="gacha-btn multi" id="pullGachaMultiBtn">🔥 まとめて連召喚！</button>
+      </div>
+    </div>
+
+    <div class="card-title-row">
+      <div class="card-title">📖 幻獣コレクション図鑑 (<span id="dexCountText">0 / 100</span>)</div>
+      <span style="font-size:0.72rem; color:#6ee7b7;">タップで相棒にセット</span>
+    </div>
+    <div class="dex-filter-bar" id="dexFilterBar">
+      <button type="button" class="dex-filter-btn active" data-filter="ALL">すべて(100)</button>
+      <button type="button" class="dex-filter-btn" data-filter="UNLOCKED">所持のみ</button>
+      <button type="button" class="dex-filter-btn" data-filter="SSR">SSR</button>
+      <button type="button" class="dex-filter-btn" data-filter="SR">SR</button>
+      <button type="button" class="dex-filter-btn" data-filter="R">R</button>
+      <button type="button" class="dex-filter-btn" data-filter="N">N</button>
+    </div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
+
+  <!-- ==================== タブ4：大目標・設定・バックアップ ==================== -->
+  <div class="tab-panel" id="panel-goal">
+    <!-- 達成履歴カレンダー -->
+    <div class="calendar-card">
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" id="calPrevBtn">◀ 前月</button>
+        <div style="font-weight:900; font-size:0.92rem; color:#e0f2fe;" id="calMonthTitle">2026年 11月</div>
+        <button type="button" class="cal-nav-btn" id="calNextBtn">次月 ▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-log-box" id="calLogBox">
+        <div style="color:var(--text-sub); font-size:0.76rem;">日付をタップするとその日の達成記録が表示されます</div>
+      </div>
+    </div>
+
+    <div class="quick-log-card" style="border-color: var(--accent-green);">
+      <div class="card-title" style="margin-bottom:8px;">⚙️ ご褒美ボタンの分数・金額カスタム設定</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
+        <div class="form-group" style="margin:0;">
+          <label>時間ボタン1(分)</label>
+          <input type="number" id="cfgTime1" min="1" value="5">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>時間ボタン2(分)</label>
+          <input type="number" id="cfgTime2" min="1" value="10">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>時間ボタン3(分)</label>
+          <input type="number" id="cfgTime3" min="1" value="15">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
+        <div class="form-group" style="margin:0;">
+          <label>お小遣い1(円)</label>
+          <input type="number" id="cfgMoney1" min="1" value="200">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>お小遣い2(円)</label>
+          <input type="number" id="cfgMoney2" min="1" value="500">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>お小遣い3(円)</label>
+          <input type="number" id="cfgMoney3" min="1" value="1000">
+        </div>
+      </div>
+      <button type="button" id="btnSaveRewardCfg" class="btn-save" style="width:100%; font-size:0.82rem;">ボタン設定を保存する</button>
+    </div>
+
+    <div class="quick-log-card" style="border-color: #1e293b;">
+      <div class="card-title" style="margin-bottom:8px;">💾 セーブデータのバックアップ・復元</div>
+      <textarea id="backupTextarea" rows="4" style="width:100%; background:#090d16; color:#fff; border:1px solid #334155; border-radius:8px; padding:8px; font-size:0.78rem;"></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="btnExportBackup" class="btn-cancel" style="font-size:0.8rem;">最新データを表示</button>
+        <button type="button" id="btnRestoreBackup" class="btn-save" style="font-size:0.8rem;">貼り付けたデータで復元</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下部固定追加ボタン -->
+  <button type="button" class="fab-add" id="btnOpenQuest">＋ 新しいクエストを追加</button>
+
+  <!-- トースト -->
+  <div class="toast" id="toastMsg">報酬を獲得！</div>
+
+  <!-- 任意消費モーダル（YouTube時間 / お小遣い指定） -->
+  <div class="modal-overlay" id="customConsumeModal">
+    <div class="modal-box">
+      <div style="font-weight:800; color:var(--accent-gold); margin-bottom:8px;" id="customConsumeTitle">自由時間を指定して使う</div>
+      <div class="form-group">
+        <label id="customConsumeLabel">使う数値（所持：0）</label>
+        <input type="number" id="inputCustomConsumeVal" min="1" placeholder="数値を入力">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelConsume">キャンセル</button>
+        <button type="button" class="btn-save" id="btnConfirmConsume">使う</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高速連続召喚モーダル（閉じたなくてもそのまま連打できる！） -->
+  <div class="modal-overlay" id="gachaModal">
+    <div class="modal-box" style="border:2px solid var(--accent-gold);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.9rem; color:var(--accent-gold); font-weight:900;">✨ SUMMON RESULT ✨</span>
+        <span style="font-size:0.78rem; color:#e9d5ff; font-weight:bold;">残り召喚石：<span id="modalCrystalLeft">0</span></span>
+      </div>
+      <div class="gacha-results-grid" id="gachaResultsGrid"></div>
+      <div class="gacha-btn-row" style="margin-top:0;">
+        <button type="button" class="gacha-btn" id="modalPull1Btn">⚡ もう1回 (100)</button>
+        <button type="button" class="gacha-btn multi" id="modalPullMultiBtn">🔥 続けて連召喚！</button>
+      </div>
+      <button type="button" class="btn-cancel" style="width:100%; margin-top:8px;" id="btnCloseGacha">閉じる</button>
+    </div>
+  </div>
+
+  <!-- クエスト追加モーダル -->
+  <div class="modal-overlay" id="questModal">
+    <div class="modal-box">
+      <div style="font-weight:800; color:var(--accent-gold); margin-bottom:10px;">新規クエスト作成</div>
+      <div class="form-group">
+        <label>クエスト名</label>
+        <input type="text" id="inputQuestName" placeholder="例：メルカリ出品3件 / 筋トレ">
+      </div>
+      <div class="form-group">
+        <label>頻度・曜日指定</label>
+        <select id="inputScheduleType">
+          <option value="daily">毎日</option>
+          <option value="weekly">曜日指定</option>
+          <option value="monthlyDay">毎月指定日</option>
+          <option value="spot">単発（いつでも）</option>
+        </select>
+      </div>
+      <div class="form-group" id="weeklyInputGroup" style="display:none;">
+        <label>曜日を選択</label>
+        <div class="weekday-selector">
+          <div class="day-chip" data-day="1">月</div>
+          <div class="day-chip" data-day="2">火</div>
+          <div class="day-chip" data-day="3">水</div>
+          <div class="day-chip" data-day="4">木</div>
+          <div class="day-chip" data-day="5">金</div>
+          <div class="day-chip" data-day="6">土</div>
+          <div class="day-chip" data-day="0">日</div>
+        </div>
+      </div>
+      <div class="form-group" id="monthlyDayInputGroup" style="display:none;">
+        <label>毎月の何日？（1〜31）</label>
+        <input type="number" id="inputMonthlyDay" min="1" max="31" value="25">
+      </div>
+      <div class="form-group">
+        <label>難易度</label>
+        <select id="inputQuestTier">
+          <option value="easy">★1 軽め (+15 EXP / +5分 / +100円)</option>
+          <option value="normal" selected>★2 標準 (+30 EXP / +10分 / +200円)</option>
+          <option value="hard">★3 重め (+60 EXP / +20分 / +500円)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelQuest">キャンセル</button>
+        <button type="button" class="btn-save" id="btnSaveQuest">追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 目標編集モーダル -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal-box">
+      <div style="font-weight:800; color:var(--accent-gold); margin-bottom:10px;">大目標の更新</div>
+      <div class="form-group"><label>目標名</label><input type="text" id="inputGoalName"></div>
+      <div class="form-group"><label>現在値</label><input type="number" id="inputGoalCurrent" step="any"></div>
+      <div class="form-group"><label>目標値</label><input type="number" id="inputGoalTarget" step="any"></div>
+      <div class="form-group"><label>単位</label><input type="text" id="inputGoalUnit"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelGoal">キャンセル</button>
+        <button type="button" class="btn-save" id="btnSaveGoal">保存</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+
+  const BUILDINGS_DEF = [
+    { id: "house", name: "🏠 レンガ屋根のマイホーム", maxLv: 5, baseWood: 5, baseIron: 2, baseDia: 0, effect: "EXP獲得量 +10% / Lv" },
+    { id: "gym", name: "🏋️ パワーラックジム", maxLv: 5, baseWood: 4, baseIron: 4, baseDia: 0, effect: "自由時間ボーナス +2分 / Lv" },
+    { id: "forge", name: "⚒️ 溶鉱炉・鍛冶工房", maxLv: 5, baseWood: 6, baseIron: 5, baseDia: 1, effect: "素材ドロップ量UP" },
+    { id: "vault", name: "💰 黄金の巨大金庫", maxLv: 5, baseWood: 8, baseIron: 6, baseDia: 2, effect: "お小遣い獲得 +50円 / Lv" }
+  ];
+
+  // ポケモン金銀・GBA風 高精細ドット幻獣図鑑 全100体（N:55%, R:30%, SR:12%, SSR:3%）
+  const MONSTER_ARCHETYPES = [
+    { art: "spider", baseName: "アラクネ" },
+    { art: "sneasel", baseName: "カマイタチ" },
+    { art: "slime", baseName: "ジェル" },
+    { art: "wolf", baseName: "フェンリル" },
+    { art: "fox", baseName: "キュウビ" },
+    { art: "hawk", baseName: "ガルーダ" },
+    { art: "turtle", baseName: "ゲンブ" },
+    { art: "golem", baseName: "ゴーレム" },
+    { art: "dragon", baseName: "ワイバーン" },
+    { art: "god", baseName: "バハムート" }
+  ];
+
+  const MONSTER_VARIANTS = [
+    { prefix: "リーフ", main: "#22c55e", sub: "#86efac", eye: "#fef08a", rarity: "N" },
+    { prefix: "アクア", main: "#3b82f6", sub: "#93c5fd", eye: "#ffffff", rarity: "N" },
+    { prefix: "フレイム", main: "#ef4444", sub: "#fca5a5", eye: "#fef08a", rarity: "N" },
+    { prefix: "アース", main: "#92400e", sub: "#d97706", eye: "#ffffff", rarity: "N" },
+    { prefix: "ポイズン", main: "#6b21a8", sub: "#d8b4fe", eye: "#f43f5e", rarity: "R" },
+    { prefix: "サンダー", main: "#eab308", sub: "#fef08a", eye: "#38bdf8", rarity: "R" },
+    { prefix: "フロスト", main: "#06b6d4", sub: "#cffafe", eye: "#1e3a8a", rarity: "R" },
+    { prefix: "シャドウ", main: "#1e1b4b", sub: "#ec4899", eye: "#f43f5e", rarity: "SR" },
+    { prefix: "クリムゾン", main: "#991b1b", sub: "#fbbf24", eye: "#fef08a", rarity: "SR" },
+    { prefix: "【SSR】聖光", main: "#f59e0b", sub: "#fef9c3", eye: "#ec4899", rarity: "SSR" }
+  ];
+
+  const MONSTER_DEX = [];
+  for (let i = 0; i < 100; i++) {
+    const arch = MONSTER_ARCHETYPES[i % MONSTER_ARCHETYPES.length];
+    const vari = MONSTER_VARIANTS[Math.floor(i / MONSTER_ARCHETYPES.length)];
+    const numStr = String(i + 1).padStart(3, "0");
+    MONSTER_DEX.push({
+      id: i + 1,
+      num: numStr,
+      name: `${vari.prefix}${arch.baseName}`,
+      art: arch.art,
+      main: vari.main,
+      sub: vari.sub,
+      eye: vari.eye,
+      rarity: vari.rarity,
+      desc: `No.${numStr} ${vari.rarity}ランクの相棒モンスター`
+    });
+  }
+
+  // 参考画像2（クモ型＆二足獣型）のような黒輪郭＋ハイライト＋白目付きの18x18ドット絵レンダラー
+  function renderMonsterSvg(m, size = 48, level = 1) {
+    const PIXEL_GRIDS = {
+      // 参考画像2 左：クモ型モンスター（黒輪郭＋背模様＋白目＋牙）
+      spider: [
+        "..................",
+        "......KKKKKK......",
+        "....KKMMMMMMKK....",
+        "...KMMSSMMSSMMK...",
+        "..KMMMMMMMMMMMMK..",
+        ".KKMMWMMMMMMWMMKK.",
+        "KMMKMMMMMMMMMMKMMK",
+        "KSSKMMKKMMKKMMKSSK",
+        "KK.KMMKWKKWKMMK.KK",
+        "...KMMMMMMMMMMK...",
+        "..KKMMWMMMMWMMKK..",
+        ".KSSK.KKKKKK.KSSK.",
+        ".KK....K..K....KK.",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      // 参考画像2 右：耳＆尻尾羽根付き二足獣モンスター（黒輪郭＋白爪＋瞳）
+      sneasel: [
+        "............KK....",
+        "..KK.......KSSK...",
+        ".KWWK.....KSSMK...",
+        ".KMMK....KMMMMK...",
+        "..KMMK..KMMWMMK...",
+        "...KMMKKMMMMMMK...",
+        "....KMMMWKMMWK....",
+        "....KMMMMMMMMK....",
+        ".....KMMMMMMK.KK..",
+        "...KKKMMMMMMKKSSK.",
+        "..KWWKMMMMMMKSSK..",
+        "...KK.KMMMMK.KK...",
+        "......KMMMMK.KSSK.",
+        ".....KMMKKMMK.KK..",
+        "....KWWK..KWWK....",
+        ".....KK....KK.....",
+        "..................",
+        ".................."
+      ],
+      slime: [
+        "..................",
+        ".......KKKK.......",
+        ".....KKMMMMKK.....",
+        "....KMMWWMMMMK....",
+        "...KMMWWMMMMMMK...",
+        "..KMMMMMMMMMMMMK..",
+        ".KMMMMMMMMMMMMMMK.",
+        ".KMMMWKMMMMWKMMMK.",
+        ".KMMMWKMMMMWKMMMK.",
+        ".KMMMMMMMMMMMMMMK.",
+        ".KMMSSMMMMMMSSMMK.",
+        "..KMMMMMMMMMMMMK..",
+        "...KKKKKKKKKKKK...",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      wolf: [
+        "..................",
+        "..KK..........KK..",
+        ".KMMK........KMMK.",
+        ".KMMMK......KMMMK.",
+        ".KMMMMKKKKKKMMMMK.",
+        "..KMMMMMMMMMMMMK..",
+        "..KMMWKMMMMKWMMK..",
+        "..KMMKKMMMMKKMMK..",
+        "..KMMMMMMMMMMMMK..",
+        "...KMMMMWWMMMMK...",
+        "....KSSSSSSSSK....",
+        "...KMMMMMMMMMMK...",
+        "..KMMMMMMMMMMMMK..",
+        "..KMMK.KKKK.KMMK..",
+        ".KWWK........KWWK.",
+        "..KK..........KK..",
+        "..................",
+        ".................."
+      ],
+      fox: [
+        "..................",
+        ".KK............KK.",
+        ".KMK..........KMK.",
+        ".KMMK........KMMK.",
+        ".KMMMK.KKKK.KMMMK.",
+        "..KMMMMMMMMMMMMK..",
+        "..KMMWKMMMMKWMMK..",
+        "...KMMMMMMMMMMK...",
+        "....KMMWWWWMMK....",
+        "..KKKSSSSSSSSKKK..",
+        ".KSSKMMMMMMMMKSSK.",
+        ".KSSK.KMMMMK.KSSK.",
+        "..KK..KMMKMMK.KK..",
+        ".....KWWK.KWWK....",
+        "......KK...KK.....",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      hawk: [
+        "..................",
+        ".......KKKK.......",
+        ".....KKMMMMKK.....",
+        "....KMMWKKWMMK....",
+        "....KMMMMMMMMK....",
+        "...KMMMMGGMMMMK...",
+        ".KKKMMMMMMMMMMKKK.",
+        "KSSMMMMMMMMMMMMSSK",
+        "KSSK.KMMMMMMK.KSSK",
+        "KK...KMMMMMMK...KK",
+        "......KMMMMK......",
+        ".......KMMK.......",
+        ".....KKG..GKK.....",
+        "....KGGK..KGGK....",
+        ".....KK....KK.....",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      turtle: [
+        "..................",
+        ".....KKKKKKKK.....",
+        "...KKSSSSSSSSKK...",
+        "..KSSMMSSSSMMSSK..",
+        ".KSSSSSSSSSSSSSSK.",
+        ".KMMSSSSSSSSSSMMK.",
+        "KMMWKKKKKKKKKKWMMK",
+        "KMMMMMMMMMMMMMMMMK",
+        ".KKKKKKKKKKKKKKKK.",
+        "..KMMK.KMMK.KMMK..",
+        ".KWWK..KWWK..KWWK.",
+        "..KK....KK....KK..",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      golem: [
+        "..................",
+        "....KKKKKKKKKK....",
+        "...KMMMMMMMMMMK...",
+        "..KMMMMMMMMMMMMK..",
+        "..KMKKKKKKKKKKMK..",
+        "..KMKGGGGGGGGKMK..",
+        "..KMKKKKKKKKKKMK..",
+        ".KMMMMMMMMMMMMMMK.",
+        "KSSMMMMMMMMMMMMSSK",
+        "KSSK.KMMMMMMK.KSSK",
+        "KSSK.KMMMMMMK.KSSK",
+        "KKK..KMMMMMMK..KKK",
+        ".....KMMKKMMK.....",
+        "....KMMK..KMMK....",
+        "....KKKK..KKKK....",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      dragon: [
+        "..................",
+        "..KK..........KK..",
+        ".KGGK..KKKK..KGGK.",
+        "..KGGKKMMMMKKGGK..",
+        "...KMMWKKKKWMMK...",
+        "...KMMMMMMMMMMK...",
+        ".KK.KMMWWWWMMK.KK.",
+        "KSSKKMMMMMMMMKKSSK",
+        "KSSMMMMMMMMMMMMSSK",
+        "KSSK.KMMSSMMK.KSSK",
+        "KK...KMMSSMMK...KK",
+        ".....KMMSSMMK.....",
+        "....KMMK..KMMK....",
+        "...KWWK....KWWK...",
+        "....KK......KK....",
+        "..................",
+        "..................",
+        ".................."
+      ],
+      god: [
+        "........KK........",
+        "..KK...KGGK...KK..",
+        ".KGGK.KGGGGK.KGGK.",
+        "..KGGKKMMMMKKGGK..",
+        "...KMMWKKKKWMMK...",
+        ".GGGGMMMMMMMMGGGG.",
+        "GSSSSMMMMMMMMSSSSG",
+        "GSSS.KMMWWMMK.SSSG",
+        "GGG..KMMWWMMK..GGG",
+        ".....KMMMMMMK.....",
+        "....KMMMMMMMMK....",
+        "....KMMK..KMMK....",
+        "...KGGK....KGGK...",
+        "..KWWK......KWWK..",
+        "...KK........KK...",
+        "..................",
+        "..................",
+        ".................."
+      ]
+    };
+
+    const grid = PIXEL_GRIDS[m.art] || PIXEL_GRIDS.slime;
+    const palette = {
+      K: "#090d16", // くっきりした黒アウトライン
+      M: m.main,    // メインボディカラー
+      S: m.sub,     // ハイライト・模様カラー
+      W: "#ffffff", // 白目・牙・爪
+      G: "#fbbf24"  // 黄金パーツ
+    };
+
+    let rects = "";
+    if (level >= 4 || m.rarity === "SSR") {
+      rects += `<rect x="0" y="0" width="18" height="1" fill="#fbbf24" opacity="0.75"/>`;
+      rects += `<rect x="0" y="17" width="18" height="1" fill="#fbbf24" opacity="0.75"/>`;
+    }
+
+    for (let y = 0; y < 18; y++) {
+      const row = grid[y] || "";
+      for (let x = 0; x < 18; x++) {
+        const col = palette[row[x]];
+        if (!col) continue;
+        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+      }
+    }
+
+    return `<svg width="${size}" height="${size}" viewBox="0 0 18 18" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+  }
+
+  const DEFAULT_DATA = {
+    level: 1,
+    exp: 0,
+    streak: 1,
+    lastActiveDate: new Date().toISOString().split("T")[0],
+    comebackBoost: false,
+    wood: 10,
+    iron: 4,
+    diamond: 1,
+    crystal: 300, // 最初から連打ガチャを楽しめるように300個（3回分）付与！
+    rewardTime: 15,
+    rewardMoney: 500,
+    rewardConfig: {
+      timeBtns: [5, 10, 15],
+      moneyBtns: [200, 500, 1000]
+    },
+    buildings: { house: 1, gym: 0, forge: 0, vault: 0 },
+    unlockedIds: [1],
+    buddyId: 1,
+    buddyExpMap: { 1: 0 },
+    actionLogs: {},
+    boostedQuestId: null,
+    goal: { name: "独立・資産形成目標", current: 250, target: 1000, unit: "万円" },
+    quests: [
+      { id: 101, name: "朝の筋トレ（ベンチプレス）", scheduleType: "weekly", days: [1, 3, 5], exp: 30, time: 10, money: 200, completed: false },
+      { id: 102, name: "サプリ摂取（プロテイン・クレアチン）", scheduleType: "daily", exp: 15, time: 5, money: 100, completed: false },
+      { id: 103, name: "メルカリ・ヤフオク出品作業", scheduleType: "daily", exp: 30, time: 10, money: 200, completed: false }
+    ]
+  };
+
+  let memoryFallback = null;
+  let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  try {
+    const saved = localStorage.getItem("craftCollectQuestV1");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      appData = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+      if (!appData.rewardConfig) appData.rewardConfig = { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
+      if (!appData.buddyExpMap) appData.buddyExpMap = { [appData.buddyId || 1]: parsed.buddyExp || 0 };
+      if (!appData.actionLogs) appData.actionLogs = {};
+    }
+  } catch (e) {}
+
+  let customConsumeMode = "time";
+  let currentDexFilter = "ALL";
+  let calViewDate = new Date();
+  let selectedCalDateStr = getLocalDateStr(new Date());
+
+  function getLocalDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getBuddyLevel(id) {
+    const exp = (appData.buddyExpMap && appData.buddyExpMap[id]) || 0;
+    return Math.floor(exp / 100) + 1;
+  }
+
+  function recordActionLog(label, gainedExp) {
+    const now = new Date();
+    const dateKey = getLocalDateStr(now);
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    if (!appData.actionLogs) appData.actionLogs = {};
+    if (!appData.actionLogs[dateKey]) appData.actionLogs[dateKey] = [];
+    appData.actionLogs[dateKey].push({ name: label, time: timeStr, exp: gainedExp });
+    selectedCalDateStr = dateKey;
+  }
+
+  function checkComebackStatus() {
+    const today = new Date().toISOString().split("T")[0];
+    if (appData.lastActiveDate && appData.lastActiveDate !== today) {
+      const diff = Math.round((new Date(today) - new Date(appData.lastActiveDate)) / (1000 * 60 * 60 * 24));
+      if (diff >= 2) appData.comebackBoost = true;
+    }
+  }
+
+  function saveData() {
+    memoryFallback = JSON.stringify(appData);
+    try { localStorage.setItem("craftCollectQuestV1", memoryFallback); } catch (e) {}
+  }
+
+  function triggerJuice(isBig = false) {
+    try { if (navigator.vibrate) navigator.vibrate(isBig ? [50, 30, 70] : 25); } catch (e) {}
+    launchConfetti(isBig ? 65 : 22);
+    playTone(isBig ? 'fanfare' : 'pop');
+  }
+
+  let audioCtx = null;
+  function playTone(type) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      if (type === 'pop') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.06);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now); osc.stop(now + 0.2);
+      } else {
+        osc.type = 'sawtooth';
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.07));
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+    } catch (e) {}
+  }
+
+  function launchConfetti(count) {
+    try {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#fbbf24", "#38bdf8", "#10b981", "#ec4899", "#a855f7"];
+      const pieces = Array.from({ length: count }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 15,
+        vy: (Math.random() - 1) * 15 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 38
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          if (p.life > 0) {
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.6;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    } catch (e) {}
+  }
+
+  function grantActionRewards(baseExp, baseTime, baseMoney, multiplier = 1, actionLabel = "行動達成") {
+    const today = getLocalDateStr(new Date());
+    if (appData.lastActiveDate !== today) {
+      appData.streak = (appData.streak || 0) + 1;
+      appData.lastActiveDate = today;
+    }
+
+    let mult = multiplier;
+    if (appData.comebackBoost) {
+      mult *= 2;
+      appData.comebackBoost = false;
+    }
+
+    const houseBonus = 1 + (appData.buildings.house || 0) * 0.1;
+    const forgeLv = appData.buildings.forge || 0;
+    const vaultLv = appData.buildings.vault || 0;
+    const gymLv = appData.buildings.gym || 0;
+
+    const gainedExp = Math.round(baseExp * mult * houseBonus);
+    const gainedTime = (baseTime + gymLv * 2) * mult;
+    const gainedMoney = (baseMoney + vaultLv * 50) * mult;
+    const gainedCrystal = 40 * mult;
+
+    const gainedWood = (Math.floor(Math.random() * 3) + 1 + forgeLv) * mult;
+    const gainedIron = (Math.random() < 0.65 + forgeLv * 0.08 ? 1 + Math.floor(forgeLv / 2) : 0) * mult;
+    const gainedDia = (Math.random() < 0.25 + forgeLv * 0.05 ? 1 : 0) * mult;
+
+    appData.wood += gainedWood;
+    appData.iron += gainedIron;
+    appData.diamond += gainedDia;
+    appData.crystal += gainedCrystal;
+    appData.rewardTime += gainedTime;
+    appData.rewardMoney += gainedMoney;
+
+    // 現在セット中の相棒のみ経験値を加算（キャラ個別レベル）
+    const curBuddyId = appData.buddyId || 1;
+    if (!appData.buddyExpMap) appData.buddyExpMap = {};
+    appData.buddyExpMap[curBuddyId] = (appData.buddyExpMap[curBuddyId] || 0) + gainedExp;
+
+    // 達成カレンダーに記録
+    recordActionLog(actionLabel, gainedExp);
+
+    appData.exp += gainedExp;
+    let nextExp = appData.level * 100;
+    let leveledUp = false;
+    while (appData.exp >= nextExp) {
+      appData.exp -= nextExp;
+      appData.level++;
+      nextExp = appData.level * 100;
+      leveledUp = true;
+    }
+
+    triggerJuice(leveledUp);
+    saveData();
+    renderAll();
+
+    const dropStr = `🪵+${gainedWood}${gainedIron ? ` 🪨+${gainedIron}` : ''}${gainedDia ? ` 💎+${gainedDia}` : ''}`;
+    showToast(`${leveledUp ? `🎉Lv.${appData.level}UP! ` : ''}+${gainedExp}EXP / ${dropStr} / +${gainedMoney}円`);
+  }
+
+  function toggleQuest(id) {
+    const q = appData.quests.find(item => item.id === id);
+    if (!q) return;
+    q.completed = !q.completed;
+    if (q.completed) {
+      const isBoosted = appData.boostedQuestId === q.id;
+      if (isBoosted) appData.boostedQuestId = null;
+      grantActionRewards(q.exp, q.time || 10, q.money || 200, isBoosted ? 2 : 1, q.name);
+    } else {
+      saveData();
+      renderAll();
+    }
+  }
+
+  function spinRoulette() {
+    const candidates = appData.quests.filter(q => !q.completed && isQuestForToday(q));
+    if (candidates.length === 0) {
+      showToast("今日の未完了クエストがありません！事後報告ボタンを使おう");
+      return;
+    }
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    appData.boostedQuestId = chosen.id;
+    triggerJuice(false);
+    saveData();
+    renderAll();
+    showToast(`🎲 運命の選択：「${chosen.name}」が報酬2倍に！`);
+  }
+
+  function upgradeBuilding(bId) {
+    const def = BUILDINGS_DEF.find(b => b.id === bId);
+    const curLv = appData.buildings[bId] || 0;
+    if (!def || curLv >= def.maxLv) return;
+
+    const costW = defCost(def.baseWood, curLv);
+    const costI = defCost(def.baseIron, curLv);
+    const costD = defCost(def.baseDia, curLv);
+
+    if (appData.wood < costW || appData.iron < costI || appData.diamond < costD) {
+      showToast("素材が足りません！行動して集めよう");
+      return;
+    }
+
+    appData.wood -= costW;
+    appData.iron -= costI;
+    appData.diamond -= costD;
+    appData.buildings[bId] = curLv + 1;
+
+    triggerJuice(true);
+    saveData();
+    renderAll();
+    showToast(`⚒️ ${def.name} が Lv.${curLv + 1} に建築アップグレード！`);
+  }
+
+  // 高速単発＆連召喚ガチャ（N:55%, R:30%, SR:12%, SSR:3%）
+  function executeGachaPulls(count) {
+    const maxAffordable = Math.floor(appData.crystal / 100);
+    const actualCount = Math.min(count, maxAffordable);
+    if (actualCount <= 0) {
+      showToast("召喚石が足りません！（1回100個）");
+      return;
+    }
+
+    appData.crystal -= actualCount * 100;
+    const results = [];
+    let hasHighRarity = false;
+
+    for (let i = 0; i < actualCount; i++) {
+      const roll = Math.random() * 100;
+      let targetRarity = "N";
+      if (roll < 3) targetRarity = "SSR";        // 3%
+      else if (roll < 15) targetRarity = "SR";  // 12%
+      else if (roll < 45) targetRarity = "R";   // 30%
+      else targetRarity = "N";                  // 55%
+
+      if (targetRarity === "SR" || targetRarity === "SSR") hasHighRarity = true;
+
+      const pool = MONSTER_DEX.filter(m => m.rarity === targetRarity);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const isNew = !appData.unlockedIds.includes(picked.id);
+
+      if (isNew) {
+        appData.unlockedIds.push(picked.id);
+        if (!appData.buddyExpMap) appData.buddyExpMap = {};
+        if (appData.buddyExpMap[picked.id] == null) appData.buddyExpMap[picked.id] = 0;
+      } else {
+        if (!appData.buddyExpMap) appData.buddyExpMap = {};
+        appData.buddyExpMap[picked.id] = (appData.buddyExpMap[picked.id] || 0) + 80;
+      }
+      results.push({ monster: picked, isNew });
+    }
+
+    triggerJuice(hasHighRarity);
+    saveData();
+    renderAll();
+
+    // 結果グリッド描画
+    const grid = document.getElementById("gachaResultsGrid");
+    grid.className = `gacha-results-grid ${results.length === 1 ? "single" : ""}`;
+    grid.innerHTML = results.map(r => `
+      <div class="gacha-pull-card ${r.monster.rarity}">
+        <div style="font-size:0.72rem; font-weight:900; color:${r.monster.rarity === 'SSR' ? '#f472b6' : (r.monster.rarity === 'SR' ? '#fbbf24' : '#38bdf8')};">
+          ${r.monster.rarity} ${r.isNew ? "【NEW!】" : "【+80EXP】"}
+        </div>
+        <div style="margin:4px 0; display:flex; justify-content:center;">
+          ${renderMonsterSvg(r.monster, results.length === 1 ? 68 : 46, 3)}
+        </div>
+        <div style="font-size:0.8rem; font-weight:900; color:#fff;">${r.monster.name}</div>
+      </div>
+    `).join("");
+
+    // モーダル内の連打ボタン状態更新
+    const leftCount = Math.floor(appData.crystal / 100);
+    const nextMulti = Math.min(10, leftCount);
+    document.getElementById("modalCrystalLeft").textContent = `${appData.crystal}個`;
+    document.getElementById("modalPull1Btn").disabled = leftCount < 1;
+    document.getElementById("modalPullMultiBtn").disabled = leftCount < 2;
+    document.getElementById("modalPullMultiBtn").textContent = nextMulti >= 2 ? `🔥 続けて${nextMulti}連！` : "🔥 連召喚";
+
+    document.getElementById("gachaModal").classList.add("active");
+  }
+
+  function selectBuddy(id) {
+    if (!appData.unlockedIds.includes(id)) {
+      showToast("まだ未発見の幻獣です！召喚石でパックを開封しよう");
+      return;
+    }
+    appData.buddyId = id;
+    saveData();
+    renderAll();
+    const m = MONSTER_DEX.find(x => x.id === id);
+    showToast(`相棒を「${m.name}」にセットしました！`);
+  }
+
+  // 参考画像3（斜めレンガ瓦の切妻屋根・ウッドデッキ・植木鉢・深い森）と参考画像1（16x16主人公）を再現した拠点ビュー
+  function renderTownSvg() {
+    const b = appData.buildings;
+    const buddy = MONSTER_DEX.find(m => m.id === appData.buddyId) || MONSTER_DEX[0];
+    const buddyLv = getBuddyLevel(buddy.id);
+    const hLv = b.house || 1;
+
+    // 家の屋根カラー進化（Lv1-2:参考画像3と同じテラコッタ赤レンガ瓦 / Lv3-4:蒼銀瓦 / Lv5:黄金瓦）
+    let roofMain = "#dc4c24";
+    let roofDark = "#9a2a10";
+    let roofLine = "#f59e0b";
+    let wallMain = "#a8a29e";
+    let wallDark = "#78716c";
+    if (hLv >= 5) {
+      roofMain = "#f59e0b"; roofDark = "#b45309"; roofLine = "#fef08a";
+      wallMain = "#fef3c7"; wallDark = "#fde68a";
+    } else if (hLv >= 3) {
+      roofMain = "#2563eb"; roofDark = "#1e3a8a"; roofLine = "#93c5fd";
+      wallMain = "#e2e8f0"; wallDark = "#94a3b8";
+    }
+
+    // 参考画像3の「赤レンガ瓦屋根＋右切妻三角屋根＋ウッドデッキ＋植木鉢2つ」を精細ドットで描画
+    const mainHousePixels = `
+      <g transform="translate(8, 22)">
+        <!-- 右側の高い三角屋根（切妻） -->
+        <polygon points="36,4 48,16 48,34 36,34" fill="${roofDark}"/>
+        <polygon points="36,4 24,16 24,34 36,34" fill="${roofMain}"/>
+        <rect x="35" y="4" width="2" height="16" fill="#f8fafc"/>
+        <!-- 左側の横長レンガ瓦屋根 -->
+        <rect x="2" y="12" width="26" height="22" fill="${roofMain}"/>
+        <rect x="2" y="12" width="26" height="1" fill="#090d16"/>
+        <rect x="2" y="33" width="26" height="2" fill="#090d16"/>
+        <!-- レンガ瓦の横目地＆縦目地ドット -->
+        <rect x="2" y="16" width="26" height="1" fill="${roofLine}"/>
+        <rect x="2" y="21" width="26" height="1" fill="${roofLine}"/>
+        <rect x="2" y="26" width="26" height="1" fill="${roofLine}"/>
+        <rect x="2" y="30" width="26" height="1" fill="${roofLine}"/>
+        <rect x="7" y="13" width="1" height="3" fill="${roofDark}"/>
+        <rect x="15" y="13" width="1" height="3" fill="${roofDark}"/>
+        <rect x="23" y="13" width="1" height="3" fill="${roofDark}"/>
+        <rect x="11" y="17" width="1" height="4" fill="${roofDark}"/>
+        <rect x="19" y="17" width="1" height="4" fill="${roofDark}"/>
+        <rect x="7" y="22" width="1" height="4" fill="${roofDark}"/>
+        <rect x="15" y="22" width="1" height="4" fill="${roofDark}"/>
+
+        <!-- 右三角切妻の梁と窓 -->
+        <polygon points="36,16 25,28 47,28" fill="${wallDark}"/>
+        <polygon points="36,18 27,28 45,28" fill="${wallMain}"/>
+        <rect x="34" y="21" width="4" height="5" fill="#1e293b"/>
+
+        <!-- 外壁（石壁グレー） -->
+        <rect x="3" y="35" width="44" height="21" fill="${wallMain}"/>
+        <rect x="3" y="35" width="44" height="2" fill="${wallDark}"/>
+        <!-- 木の柱 -->
+        <rect x="24" y="28" width="2" height="28" fill="#78350f"/>
+        <rect x="45" y="28" width="2" height="28" fill="#78350f"/>
+
+        <!-- 左玄関ドア＆両脇の植木鉢（参考画像3準拠） -->
+        <rect x="10" y="42" width="8" height="14" fill="#78350f"/>
+        <rect x="11" y="43" width="6" height="5" fill="#bae6fd"/>
+        <rect x="16" y="49" width="1" height="1" fill="#fbbf24"/>
+        <!-- 植木鉢（左・右） -->
+        <rect x="6" y="51" width="3" height="5" fill="#b45309"/>
+        <rect x="6" y="47" width="3" height="4" fill="#16a34a"/>
+        <rect x="19" y="51" width="3" height="5" fill="#b45309"/>
+        <rect x="19" y="47" width="3" height="4" fill="#16a34a"/>
+        <!-- 赤い玄関マット -->
+        <rect x="10" y="56" width="8" height="3" fill="#ef4444"/>
+
+        <!-- 右ドア＆窓＆ウッドデッキ -->
+        <rect x="28" y="42" width="7" height="13" fill="#78350f"/>
+        <rect x="29" y="43" width="5" height="4" fill="#bae6fd"/>
+        <rect x="37" y="41" width="7" height="6" fill="#bae6fd"/>
+        <rect x="25" y="55" width="22" height="5" fill="#b45309"/>
+        <rect x="25" y="57" width="22" height="1" fill="#78350f"/>
+
+        <!-- 左手前の木製フェンス＆ポスト -->
+        <rect x="3" y="58" width="21" height="5" fill="#92400e"/>
+        <rect x="5" y="59" width="4" height="3" fill="#e2e8f0"/>
+        <rect x="11" y="59" width="4" height="3" fill="#e2e8f0"/>
+
+        <!-- 施設レベル看板 -->
+        <rect x="8" y="64" width="32" height="7" fill="#090d16"/>
+        <text x="24" y="69.5" font-size="5.5" fill="#fbbf24" font-weight="bold" text-anchor="middle">HOME Lv.${hLv}</text>
+      </g>
+    `;
+
+    // 鍛冶工房（煙突＋レンガ炉＋溶鉱炉の炎）
+    const forgePixels = b.forge > 0 ? `
+      <g transform="translate(60, 42)">
+        <rect x="20" y="0" width="4" height="10" fill="#475569"/>
+        <rect x="21" y="-3" width="2" height="2" fill="#fb923c"/>
+        <rect x="2" y="8" width="24" height="4" fill="#9a3412"/>
+        <rect x="0" y="12" width="28" height="3" fill="#090d16"/>
+        <rect x="2" y="15" width="24" height="18" fill="#334155"/>
+        <rect x="10" y="21" width="8" height="12" fill="#ea580c"/>
+        <rect x="12" y="24" width="4" height="9" fill="#fde047"/>
+        <rect x="1" y="34" width="26" height="7" fill="#090d16"/>
+        <text x="14" y="39.5" font-size="5.5" fill="#fdba74" font-weight="bold" text-anchor="middle">鍛冶 Lv.${b.forge}</text>
+      </g>
+    ` : "";
+
+    // パワーラックジム（屋上バーベル＋ラック支柱）
+    const gymPixels = b.gym > 0 ? `
+      <g transform="translate(132, 40)">
+        <rect x="4" y="3" width="24" height="2" fill="#e2e8f0"/>
+        <rect x="5" y="0" width="2" height="8" fill="#10b981"/>
+        <rect x="8" y="1" width="2" height="6" fill="#34d399"/>
+        <rect x="25" y="0" width="2" height="8" fill="#10b981"/>
+        <rect x="22" y="1" width="2" height="6" fill="#34d399"/>
+        <rect x="2" y="9" width="28" height="24" fill="#1e293b"/>
+        <rect x="2" y="9" width="28" height="2" fill="#10b981"/>
+        <rect x="8" y="14" width="2" height="19" fill="#94a3b8"/>
+        <rect x="22" y="14" width="2" height="19" fill="#94a3b8"/>
+        <rect x="6" y="18" width="20" height="2" fill="#ef4444"/>
+        <rect x="2" y="34" width="28" height="7" fill="#090d16"/>
+        <text x="16" y="39.5" font-size="5.5" fill="#6ee7b7" font-weight="bold" text-anchor="middle">ジム Lv.${b.gym}</text>
+      </g>
+    ` : "";
+
+    // 黄金の金庫（重厚金庫扉）
+    const vaultPixels = b.vault > 0 ? `
+      <g transform="translate(166, 44)">
+        <rect x="2" y="6" width="24" height="23" fill="#b45309"/>
+        <rect x="3" y="7" width="22" height="21" fill="#f59e0b"/>
+        <rect x="9" y="11" width="10" height="10" fill="#78350f"/>
+        <rect x="11" y="13" width="6" height="6" fill="#fef08a"/>
+        <rect x="13" y="15" width="2" height="2" fill="#090d16"/>
+        <rect x="1" y="30" width="26" height="7" fill="#090d16"/>
+        <text x="14" y="35.5" font-size="5.5" fill="#fde047" font-weight="bold" text-anchor="middle">金庫 Lv.${b.vault}</text>
+      </g>
+    ` : "";
+
+    return `
+      <svg width="100%" height="100%" viewBox="0 0 200 115" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+        <!-- 参考画像3背景：奥の濃い森の樹冠ドット -->
+        <rect x="0" y="0" width="200" height="42" fill="#14532d"/>
+        <circle cx="15" cy="22" r="16" fill="#166534"/>
+        <circle cx="42" cy="18" r="18" fill="#15803d"/>
+        <circle cx="72" cy="24" r="15" fill="#166534"/>
+        <circle cx="105" cy="16" r="19" fill="#15803d"/>
+        <circle cx="140" cy="22" r="17" fill="#166534"/>
+        <circle cx="175" cy="18" r="20" fill="#15803d"/>
+        <!-- 木漏れ日ハイライトドット -->
+        <rect x="38" y="12" width="4" height="3" fill="#4ade80"/>
+        <rect x="102" y="10" width="5" height="3" fill="#4ade80"/>
+        <rect x="168" y="12" width="4" height="3" fill="#4ade80"/>
+
+        <!-- 明るい草原地面 -->
+        <rect x="0" y="42" width="200" height="73" fill="#4ade80"/>
+        <rect x="0" y="42" width="200" height="3" fill="#22c55e"/>
+        <!-- 左側の白い砂利道（参考画像3準拠） -->
+        <rect x="0" y="56" width="16" height="59" fill="#e2e8f0"/>
+        <rect x="15" y="56" width="1" height="59" fill="#94a3b8"/>
+        <!-- 中央の石畳ストリート -->
+        <rect x="86" y="42" width="38" height="73" fill="#d6d3d1"/>
+        <rect x="86" y="42" width="2" height="73" fill="#a8a29e"/>
+        <rect x="122" y="42" width="2" height="73" fill="#a8a29e"/>
+        <!-- 草原のドット草花 -->
+        <rect x="64" y="92" width="3" height="2" fill="#16a34a"/>
+        <rect x="142" y="94" width="3" height="2" fill="#16a34a"/>
+        <rect x="176" y="90" width="3" height="2" fill="#16a34a"/>
+
+        <!-- 建築物 -->
+        ${mainHousePixels}
+        ${forgePixels}
+        ${gymPixels}
+        ${vaultPixels}
+
+        <!-- 中央：参考画像1（16x16主人公）＆参考画像2（18x18相棒）等身大配置 -->
+        <g transform="translate(87, 74)">
+          ${renderHeroGraphicSimple(appData.level)}
+        </g>
+        <g transform="translate(105, 73)">
+          ${renderMonsterSvg(buddy, 18, buddyLv)}
+        </g>
+      </svg>
+    `;
+  }
+
+  // 参考画像1（image_d9a157.png）の16x16ピクセルグリッドを忠実に再現した主人公ドット絵
+  function renderHeroGraphicSimple(lv) {
+    // レベルに応じてカラーが進化（Lv1-2:参考画像1そのままの赤キャップ＆赤シャツ）
+    let capMain = "#c82333"; // 赤キャップ
+    let capDark = "#111827"; // 黒つば・輪郭
+    let shirt = "#c82333";   // 赤服
+    let skin = "#e9c48b";    // 肌色
+    let shoes = "#111827";   // 黒靴
+
+    if (lv >= 10) {
+      capMain = "#fbbf24"; shirt = "#f59e0b"; // 黄金覇王カラー
+    } else if (lv >= 6) {
+      capMain = "#7c3aed"; shirt = "#6d28d9"; // 紫紺の竜騎士カラー
+    } else if (lv >= 3) {
+      capMain = "#2563eb"; shirt = "#1d4ed8"; // 蒼銀トレーナーカラー
+    }
+
+    // 参考画像1（16列×16行）のドット配置を完全再現
+    const sprite = [
+      ".....KKKKKK.....",
+      "....KRRRRRRK....",
+      "...KRRRRRRRRK...",
+      "...KRRKKKKRRK...",
+      "...KRKRRRRKRK...",
+      "..KSSRRRRRRSSK..",
+      "..KSKSSKSSKSKK..",
+      "..KSKSSKSSKSKK..",
+      "..KSSSSRRSSSSK..",
+      "...KSSRSSRSSK...",
+      "..KSSKRRRRKSSK..",
+      ".KSSKRRRRRRKSSK.",
+      ".KSSKRRSSRRKSSK.",
+      "..KKKRRRRRRKKK..",
+      "....KRRKKRRK....",
+      "....KKKKKKKK...."
+    ];
+
+    const palette = {
+      K: capDark,
+      R: capMain,
+      S: skin
+    };
+
+    let rects = `<rect x="3" y="15" width="10" height="1" fill="rgba(0,0,0,0.4)"/>`;
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const ch = sprite[y][x];
+        let col = palette[ch];
+        // 胴体部分（y>=10）の服カラー分岐
+        if (ch === "R" && y >= 10) col = shirt;
+        if (!col) continue;
+        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+      }
+    }
+    return rects;
+  }
+
+  function getHeroTitle(lv) {
+    if (lv < 3) return "無銘の鉄旅人";
+    if (lv < 6) return "蒼銀の重装騎士";
+    if (lv < 10) return "紅蓮の竜騎士";
+    return "黄金の覇王";
+  }
+
+  function isQuestForToday(q) {
+    const now = new Date();
+    if (q.scheduleType === "daily" || q.scheduleType === "spot" || !q.scheduleType) return true;
+    if (q.scheduleType === "weekly") return Array.isArray(q.days) && q.days.includes(now.getDay());
+    if (q.scheduleType === "monthlyDay") return Number(q.dayOfMonth) === now.getDate();
+    return true;
+  }
+
+  function renderAll() {
+    document.getElementById("townSvgContainer").innerHTML = renderTownSvg();
+    document.getElementById("heroLevelPill").textContent = `Lv.${appData.level} ${getHeroTitle(appData.level)}`;
+    document.getElementById("streakPill").textContent = `🔥 ${appData.streak}日連続 📅`;
+    const buddy = MONSTER_DEX.find(m => m.id === appData.buddyId) || MONSTER_DEX[0];
+    const buddyLv = getBuddyLevel(buddy.id);
+    document.getElementById("buddyStatusText").textContent = `相棒：${buddy.name} (Lv.${buddyLv})`;
+    document.getElementById("expHudText").textContent = `EXP ${appData.exp}/${appData.level * 100}`;
+
+    document.getElementById("matWood").textContent = appData.wood;
+    document.getElementById("matIron").textContent = appData.iron;
+    document.getElementById("matDiamond").textContent = appData.diamond;
+    document.getElementById("matCrystal").textContent = appData.crystal;
+
+    document.getElementById("comebackBanner").style.display = appData.comebackBoost ? "flex" : "none";
+
+    // ガチャバッジ＆連召喚ボタン更新
+    const pullCount = Math.floor(appData.crystal / 100);
+    const multiCount = Math.min(10, pullCount);
+    document.getElementById("gachaReadyBadge").style.display = pullCount >= 1 ? "inline-block" : "none";
+    document.getElementById("gachaCrystalCount").textContent = appData.crystal;
+    document.getElementById("pullGacha1Btn").disabled = pullCount < 1;
+    document.getElementById("pullGachaMultiBtn").disabled = pullCount < 2;
+    document.getElementById("pullGachaMultiBtn").textContent = multiCount >= 2 ? `🔥 ${multiCount}連召喚！` : "🔥 まとめて連召喚";
+
+    // ご褒美＆お小遣い（設定値反映）
+    const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
+    document.getElementById("rewardTimeVal").textContent = appData.rewardTime;
+    [1, 2, 3].forEach((idx, i) => {
+      const val = cfg.timeBtns[i];
+      const btn = document.getElementById(`useTimeBtn${idx}`);
+      btn.textContent = `${val}分使う`;
+      btn.disabled = appData.rewardTime < val;
+    });
+    document.getElementById("useTimeCustomBtn").disabled = appData.rewardTime < 1;
+
+    document.getElementById("rewardMoneyVal").textContent = appData.rewardMoney.toLocaleString();
+    [1, 2, 3].forEach((idx, i) => {
+      const val = cfg.moneyBtns[i];
+      const btn = document.getElementById(`useMoneyBtn${idx}`);
+      btn.textContent = `${val.toLocaleString()}円`;
+      btn.disabled = appData.rewardMoney < val;
+    });
+    document.getElementById("useMoneyCustomBtn").disabled = appData.rewardMoney < 1;
+
+    // 今日のクエスト描画
+    const now = new Date();
+    document.getElementById("todayQuestHeader").textContent = `⚔️ 今日のクエスト (${now.getMonth() + 1}/${now.getDate()} ${WEEKDAY_NAMES[now.getDay()]})`;
+    const qList = document.getElementById("todayQuestList");
+    qList.innerHTML = "";
+    appData.quests.filter(isQuestForToday).forEach(q => {
+      const isBoost = appData.boostedQuestId === q.id;
+      const div = document.createElement("div");
+      div.className = `quest-item ${q.completed ? "completed" : ""} ${isBoost ? "boosted" : ""}`;
+      div.innerHTML = `
+        <div class="quest-left">
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="quest-name">${isBoost ? "🔥【報酬2倍】" : ""}${escapeHtml(q.name)}</div>
+            <div class="quest-meta">+${q.exp}EXP / +${q.time || 10}分 / +${q.money || 200}円</div>
+          </div>
+        </div>
+        <button type="button" class="del-q-btn" style="background:none; border:none; color:#64748b; font-size:1.1rem; padding:4px 8px; cursor:pointer;">×</button>
+      `;
+      div.querySelector(".quest-left").addEventListener("click", () => toggleQuest(q.id));
+      div.querySelector(".del-q-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        appData.quests = appData.quests.filter(item => item.id !== q.id);
+        saveData(); renderAll();
+      });
+      qList.appendChild(div);
+    });
+
+    // 拠点クラフトリスト描画
+    const craftList = document.getElementById("craftList");
+    craftList.innerHTML = "";
+    let totalLv = 0;
+    BUILDINGS_DEF.forEach(b => {
+      const curLv = appData.buildings[b.id] || 0;
+      totalLv += curLv;
+      const isMax = curLv >= b.maxLv;
+      const cW = defCost(b.baseWood, curLv);
+      const cI = defCost(b.baseIron, curLv);
+      const cD = defCost(b.baseDia, curLv);
+      const canCraft = !isMax && appData.wood >= cW && appData.iron >= cI && appData.diamond >= cD;
+
+      const card = document.createElement("div");
+      card.className = "craft-card";
+      card.innerHTML = `
+        <div class="craft-info">
+          <div class="craft-name">${b.name}<span class="craft-lv">Lv.${curLv} / ${b.maxLv}</span></div>
+          <div class="craft-effect">効果：${b.effect}</div>
+          <div class="craft-cost">${isMax ? "最大レベル到達！" : `必要：🪵${cW} 🪨${cI} ${cD > 0 ? `💎${cD}` : ""}`}</div>
+        </div>
+        <button type="button" class="craft-btn" ${canCraft ? "" : "disabled"}>
+          ${isMax ? "MAX" : (curLv === 0 ? "建築する" : "強化する")}
+        </button>
+      `;
+      card.querySelector(".craft-btn").addEventListener("click", () => upgradeBuilding(b.id));
+      craftList.appendChild(card);
+    });
+    document.getElementById("townProsperityText").textContent = `拠点総合Lv.${totalLv}`;
+
+    // コレクション図鑑描画（100体対応＋レアリティフィルター）
+    const dexGrid = document.getElementById("dexGrid");
+    dexGrid.innerHTML = "";
+    document.getElementById("dexCountText").textContent = `${appData.unlockedIds.length} / ${MONSTER_DEX.length}`;
+
+    const filteredDex = MONSTER_DEX.filter(m => {
+      if (currentDexFilter === "ALL") return true;
+      if (currentDexFilter === "UNLOCKED") return appData.unlockedIds.includes(m.id);
+      return m.rarity === currentDexFilter;
+    });
+
+    filteredDex.forEach(m => {
+      const unlocked = appData.unlockedIds.includes(m.id);
+      const isBuddy = appData.buddyId === m.id;
+      const mLv = getBuddyLevel(m.id);
+      const card = document.createElement("div");
+      card.className = `dex-card ${unlocked ? `unlocked rarity-${m.rarity}` : "locked"} ${isBuddy ? "buddy-selected" : ""}`;
+      card.addEventListener("click", () => selectBuddy(m.id));
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="dex-rarity" style="background:${m.rarity === 'SSR' ? '#ec4899' : (m.rarity === 'SR' ? '#f59e0b' : (m.rarity === 'R' ? '#0284c7' : '#334155'))}; color:#fff;">${m.rarity}</span>
+          ${unlocked ? `<span style="font-size:0.66rem; font-weight:900; color:#6ee7b7;">Lv.${mLv}</span>` : `<span style="font-size:0.62rem; color:#64748b;">#${m.num}</span>`}
+        </div>
+        <div class="dex-art">${renderMonsterSvg(m, 48, unlocked ? mLv : 1)}</div>
+        <div class="dex-name">${unlocked ? m.name : `No.${m.num} ？？？`}</div>
+      `;
+      dexGrid.appendChild(card);
+    });
+
+    // カレンダー描画
+    renderCalendar();
+
+    // 常時表示の大目標描画
+    const g = appData.goal;
+    document.getElementById("goalNameDisplay").textContent = g.name;
+    document.getElementById("goalCurrentDisplay").textContent = Number(g.current).toLocaleString();
+    document.getElementById("goalTargetDisplay").textContent = Number(g.target).toLocaleString();
+    document.getElementById("goalUnitDisplay").textContent = g.unit;
+    document.getElementById("goalUnitDisplay2").textContent = g.unit;
+    const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+    document.getElementById("goalPercentDisplay").textContent = `${pct}%`;
+    document.getElementById("goalBar").style.width = `${pct}%`;
+  }
+
+  function defCost(base, curLv) {
+    return base * (curLv + 1);
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById("calGrid");
+    if (!grid) return;
+    const year = calViewDate.getFullYear();
+    const month = calViewDate.getMonth();
+    document.getElementById("calMonthTitle").textContent = `${year}年 ${month + 1}月`;
+
+    grid.innerHTML = "";
+    WEEKDAY_NAMES.forEach(w => {
+      const el = document.createElement("div");
+      el.className = "cal-weekday";
+      el.textContent = w;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-day empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const logs = (appData.actionLogs && appData.actionLogs[dateStr]) || [];
+      const cell = document.createElement("div");
+      cell.className = `cal-day ${logs.length > 0 ? "has-logs" : ""} ${selectedCalDateStr === dateStr ? "selected" : ""}`;
+      cell.innerHTML = `<span>${d}</span>${logs.length > 0 ? `<span class="cal-dot">●${logs.length}</span>` : ""}`;
+      cell.addEventListener("click", () => {
+        selectedCalDateStr = dateStr;
+        renderCalendar();
+      });
+      grid.appendChild(cell);
+    }
+
+    // 選択日の達成履歴を表示
+    const logBox = document.getElementById("calLogBox");
+    const selLogs = (appData.actionLogs && appData.actionLogs[selectedCalDateStr]) || [];
+    if (selLogs.length === 0) {
+      logBox.innerHTML = `<div style="font-weight:bold; color:#e0f2fe; margin-bottom:4px;">📅 ${selectedCalDateStr} の達成記録</div><div style="color:var(--text-sub); font-size:0.76rem;">この日の達成記録はまだありません</div>`;
+    } else {
+      logBox.innerHTML = `
+        <div style="font-weight:bold; color:#6ee7b7; margin-bottom:6px;">📅 ${selectedCalDateStr} の達成記録（全${selLogs.length}件）</div>
+        ${selLogs.map(item => `
+          <div class="cal-log-item">
+            <span>✅ ${escapeHtml(item.name)}</span>
+            <span style="color:var(--accent-gold); font-size:0.74rem; flex-shrink:0; margin-left:6px;">${item.time} (+${item.exp}EXP)</span>
+          </div>
+        `).join("")}
+      `;
+    }
+  }
+
+  // イベント登録
+  function openTabByName(target) {
+    document.querySelectorAll(".nav-tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.tab === target);
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`panel-${target}`).classList.add("active");
+    if (target === "goal") {
+      const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
+      document.getElementById("cfgTime1").value = cfg.timeBtns[0];
+      document.getElementById("cfgTime2").value = cfg.timeBtns[1];
+      document.getElementById("cfgTime3").value = cfg.timeBtns[2];
+      document.getElementById("cfgMoney1").value = cfg.moneyBtns[0];
+      document.getElementById("cfgMoney2").value = cfg.moneyBtns[1];
+      document.getElementById("cfgMoney3").value = cfg.moneyBtns[2];
+      document.getElementById("backupTextarea").value = JSON.stringify(appData);
+      renderCalendar();
+    }
+  }
+
+  document.querySelectorAll(".nav-tab").forEach(tab => {
+    tab.addEventListener("click", () => openTabByName(tab.dataset.tab));
+  });
+
+  document.getElementById("streakPill").addEventListener("click", () => openTabByName("goal"));
+  document.getElementById("calPrevBtn").addEventListener("click", () => {
+    calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  document.getElementById("calNextBtn").addEventListener("click", () => {
+    calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
+    renderCalendar();
+  });
+
+  document.getElementById("qBtn1").addEventListener("click", () => grantActionRewards(25, 10, 100, 1, "出品・梱包・仕入"));
+  document.getElementById("qBtn2").addEventListener("click", () => grantActionRewards(25, 10, 100, 1, "筋トレ・健康習慣"));
+  document.getElementById("qBtn3").addEventListener("click", () => grantActionRewards(20, 5, 100, 1, "事務・片付け完了"));
+  document.getElementById("qBtn4").addEventListener("click", () => grantActionRewards(20, 10, 100, 1, "家族サービス・休息"));
+
+  // 自由時間＆お小遣いの消費ボタン処理
+  function consumeTime(mins) {
+    if (appData.rewardTime < mins) {
+      showToast("自由時間が足りません！");
+      return;
+    }
+    appData.rewardTime -= mins;
+    saveData(); renderAll();
+    showToast(`🎁 自由時間 ${mins}分 スタート！タイマーをセットしよう`);
+  }
+
+  function consumeMoney(yen) {
+    if (appData.rewardMoney < yen) {
+      showToast("お小遣い残高が足りません！");
+      return;
+    }
+    appData.rewardMoney -= yen;
+    saveData(); renderAll();
+    showToast(`💰 自分へのご褒美 ${yen.toLocaleString()}円 解放！`);
+  }
+
+  [1, 2, 3].forEach((idx, i) => {
+    document.getElementById(`useTimeBtn${idx}`).addEventListener("click", () => {
+      const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
+      consumeTime(cfg.timeBtns[i]);
+    });
+    document.getElementById(`useMoneyBtn${idx}`).addEventListener("click", () => {
+      const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
+      consumeMoney(cfg.moneyBtns[i]);
+    });
+  });
+
+  document.getElementById("useTimeCustomBtn").addEventListener("click", () => {
+    customConsumeMode = "time";
+    document.getElementById("customConsumeTitle").textContent = "自由時間を指定して使う";
+    document.getElementById("customConsumeLabel").textContent = `使う時間（分） / 所持：${appData.rewardTime}分`;
+    document.getElementById("inputCustomConsumeVal").value = "";
+    document.getElementById("customConsumeModal").classList.add("active");
+  });
+
+  document.getElementById("useMoneyCustomBtn").addEventListener("click", () => {
+    customConsumeMode = "money";
+    document.getElementById("customConsumeTitle").textContent = "自由お小遣いを指定して使う";
+    document.getElementById("customConsumeLabel").textContent = `使う金額（円） / 所持：${appData.rewardMoney.toLocaleString()}円`;
+    document.getElementById("inputCustomConsumeVal").value = "";
+    document.getElementById("customConsumeModal").classList.add("active");
+  });
+
+  document.getElementById("btnCancelConsume").addEventListener("click", () => {
+    document.getElementById("customConsumeModal").classList.remove("active");
+  });
+
+  document.getElementById("btnConfirmConsume").addEventListener("click", () => {
+    const val = parseInt(document.getElementById("inputCustomConsumeVal").value, 10);
+    if (!val || val <= 0) return;
+    document.getElementById("customConsumeModal").classList.remove("active");
+    if (customConsumeMode === "time") consumeTime(val);
+    else consumeMoney(val);
+  });
+
+  document.getElementById("btnSpinRoulette").addEventListener("click", spinRoulette);
+
+  document.getElementById("btnResetRepeating").addEventListener("click", () => {
+    appData.quests.forEach(q => { if (q.scheduleType !== "spot") q.completed = false; });
+    saveData(); renderAll();
+    showToast("繰り返しクエストをリセットしました");
+  });
+
+  // 高速ガチャボタン（通常画面＆結果画面内の連打ボタン）
+  document.getElementById("pullGacha1Btn").addEventListener("click", () => executeGachaPulls(1));
+  document.getElementById("pullGachaMultiBtn").addEventListener("click", () => executeGachaPulls(10));
+  document.getElementById("modalPull1Btn").addEventListener("click", () => executeGachaPulls(1));
+  document.getElementById("modalPullMultiBtn").addEventListener("click", () => executeGachaPulls(10));
+  document.getElementById("btnCloseGacha").addEventListener("click", () => {
+    document.getElementById("gachaModal").classList.remove("active");
+  });
+
+  document.querySelectorAll(".dex-filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".dex-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentDexFilter = btn.dataset.filter;
+      renderAll();
+    });
+  });
+
+  document.getElementById("btnOpenQuest").addEventListener("click", () => {
+    document.getElementById("inputQuestName").value = "";
+    document.getElementById("questModal").classList.add("active");
+  });
+  document.getElementById("btnCancelQuest").addEventListener("click", () => {
+    document.getElementById("questModal").classList.remove("active");
+  });
+  document.getElementById("inputScheduleType").addEventListener("change", (e) => {
+    const t = e.target.value;
+    document.getElementById("weeklyInputGroup").style.display = t === "weekly" ? "block" : "none";
+    document.getElementById("monthlyDayInputGroup").style.display = t === "monthlyDay" ? "block" : "none";
+  });
+  document.querySelectorAll(".day-chip").forEach(chip => {
+    chip.addEventListener("click", () => chip.classList.toggle("selected"));
+  });
+  document.getElementById("btnSaveQuest").addEventListener("click", () => {
+    const name = document.getElementById("inputQuestName").value.trim();
+    if (!name) return;
+    const scheduleType = document.getElementById("inputScheduleType").value;
+    const tier = document.getElementById("inputQuestTier").value;
+    const exp = tier === "hard" ? 60 : (tier === "easy" ? 15 : 30);
+    const time = tier === "hard" ? 20 : (tier === "easy" ? 5 : 10);
+    const money = tier === "hard" ? 500 : (tier === "easy" ? 100 : 200);
+
+    const newQ = { id: Date.now(), name, scheduleType, exp, time, money, completed: false };
+    if (scheduleType === "weekly") {
+      newQ.days = Array.from(document.querySelectorAll(".day-chip.selected")).map(c => parseInt(c.dataset.day, 10));
+    } else if (scheduleType === "monthlyDay") {
+      newQ.dayOfMonth = parseInt(document.getElementById("inputMonthlyDay").value, 10) || 1;
+    }
+    appData.quests.push(newQ);
+    saveData(); renderAll();
+    document.getElementById("questModal").classList.remove("active");
+  });
+
+  document.getElementById("btnOpenGoalTop").addEventListener("click", () => {
+    document.getElementById("inputGoalName").value = appData.goal.name;
+    document.getElementById("inputGoalCurrent").value = appData.goal.current;
+    document.getElementById("inputGoalTarget").value = appData.goal.target;
+    document.getElementById("inputGoalUnit").value = appData.goal.unit;
+    document.getElementById("goalModal").classList.add("active");
+  });
+
+  document.getElementById("btnSaveRewardCfg").addEventListener("click", () => {
+    const t1 = Math.max(1, parseInt(document.getElementById("cfgTime1").value, 10) || 5);
+    const t2 = Math.max(1, parseInt(document.getElementById("cfgTime2").value, 10) || 10);
+    const t3 = Math.max(1, parseInt(document.getElementById("cfgTime3").value, 10) || 15);
+    const m1 = Math.max(1, parseInt(document.getElementById("cfgMoney1").value, 10) || 200);
+    const m2 = Math.max(1, parseInt(document.getElementById("cfgMoney2").value, 10) || 500);
+    const m3 = Math.max(1, parseInt(document.getElementById("cfgMoney3").value, 10) || 1000);
+    appData.rewardConfig = { timeBtns: [t1, t2, t3], moneyBtns: [m1, m2, m3] };
+    saveData(); renderAll();
+    showToast("⚙️ ご褒美ボタンの設定を保存しました！");
+  });
+
+  document.getElementById("btnCancelGoal").addEventListener("click", () => {
+    document.getElementById("goalModal").classList.remove("active");
+  });
+  document.getElementById("btnSaveGoal").addEventListener("click", () => {
+    appData.goal = {
+      name: document.getElementById("inputGoalName").value.trim() || "目標",
+      current: parseFloat(document.getElementById("inputGoalCurrent").value) || 0,
+      target: parseFloat(document.getElementById("inputGoalTarget").value) || 100,
+      unit: document.getElementById("inputGoalUnit").value.trim() || ""
+    };
+    saveData(); renderAll();
+    document.getElementById("goalModal").classList.remove("active");
+  });
+
+  document.getElementById("btnExportBackup").addEventListener("click", () => {
+    document.getElementById("backupTextarea").value = JSON.stringify(appData);
+  });
+  document.getElementById("btnRestoreBackup").addEventListener("click", () => {
+    try {
+      const parsed = JSON.parse(document.getElementById("backupTextarea").value.trim());
+      if (parsed && typeof parsed.level === "number") {
+        appData = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+        saveData(); renderAll();
+        showToast("データを復元しました！");
+      }
+    } catch (e) { showToast("復元データの形式が正しくありません"); }
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById("toastMsg");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  (function checkUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const expP = parseInt(params.get("exp"), 10);
+      if (!isNaN(expP) && expP > 0) {
+        grantActionRewards(expP, 10, 100, 1);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    } catch (e) {}
+  })();
+
+  checkComebackStatus();
+  renderAll();
+</script>
+</body>
+</html>
