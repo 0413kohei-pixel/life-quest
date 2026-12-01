@@ -1069,6 +1069,105 @@
     background: linear-gradient(145deg, #1e1b4b, #090d16);
   }
 
+  /* コンボ＆熟練度＆バウンティUI */
+  .combo-pill {
+    background: linear-gradient(90deg, #f97316, #ec4899);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    animation: pulseCombo 1s infinite alternate;
+  }
+  @keyframes pulseCombo { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  .bounty-row {
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    margin-bottom: 5px;
+  }
+  .bounty-row.done { border-color: #10b981; background: rgba(16,185,129,0.12); }
+
+  .skill-card-btn {
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: left;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .skill-card-btn:active { transform: scale(0.97); border-color: #38bdf8; }
+
+  /* 施設専用ポップアップ＆バトルアリーナUI */
+  .facility-tab-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .facility-tab-btn {
+    background: #090d16;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .facility-tab-btn.active {
+    background: var(--accent-gold);
+    color: #000;
+    border-color: var(--accent-gold);
+  }
+
+  .attr-badge {
+    font-size: 0.6rem;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .attr-fire { background: #dc2626; }
+  .attr-water { background: #2563eb; }
+  .attr-grass { background: #16a34a; }
+  .attr-light { background: #d97706; }
+  .attr-dark { background: #7e22ce; }
+
+  .arena-stage {
+    background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .arena-hp-bar-bg {
+    background: #1e293b;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 3px 0;
+  }
+
+  .arena-hp-bar-fill {
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    height: 100%;
+    transition: width 0.3s;
+  }
+
   /* 下部固定追加ボタン */
   .fab-add {
     position: fixed;
@@ -1168,32 +1267,41 @@
     white-space: nowrap;
     box-shadow: 0 4px 15px rgba(0,0,0,0.4);
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+  .toast.show { opacity: 1; transform: translate(-50%, -8px); }
 </style>
 </head>
 <body>
-
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- ナビゲーションタブ（5タブ構成） -->
-  <div class="nav-tabs">
-    <button type="button" class="nav-tab active" data-tab="quest"><span style="font-size:0.95rem;">⚔️</span><span>任務</span></button>
-    <button type="button" class="nav-tab" data-tab="calorie"><span style="font-size:0.95rem;">🥗</span><span>カロリー</span></button>
-    <button type="button" class="nav-tab" data-tab="craft"><span style="font-size:0.95rem;">⚒️</span><span>拠点</span></button>
+  <!-- 上部ナビゲーション（5タブ） -->
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" data-tab="quest">
+      <span style="font-size:1.05rem;">⚔️</span><span>任務</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="calorie">
+      <span style="font-size:1.05rem;">🥗</span><span>カロリー</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="craft">
+      <span style="font-size:1.05rem;">⚒️</span><span>拠点</span>
+    </button>
     <button type="button" class="nav-tab" data-tab="dex">
-      <span style="font-size:0.95rem;">🐉</span><span>図鑑</span>
+      <span style="font-size:1.05rem;">🐉</span><span>図鑑</span>
       <span class="tab-badge" id="gachaReadyBadge" style="display:none;">引ける!</span>
     </button>
-    <button type="button" class="nav-tab" data-tab="goal"><span style="font-size:0.95rem;">🎯</span><span>設定</span></button>
-  </div>
-
-  <!-- 立体クォータービュー・拠点ビジュアル画面 -->
-  <div class="town-viewport" id="townViewport">
+    <button type="button" class="nav-tab" data-tab="goal">
+      <span style="font-size:1.05rem;">🎯</span><span>設定</span>
+    </button>
+  </nav>
+  <!-- 立体クォータービュー・拠点ビジュアル画面（任務・拠点タブのみ表示） -->
+  <div id="sharedTownHeader">
+  <div class="town-viewport">
     <div class="town-hud-top">
       <div class="hud-left-stack">
-        <div class="level-pill" id="heroLevelPill">Lv.1 見習い冒険者</div>
-        <div class="season-pill-sub" id="seasonBadgeText">🍁 11月・紅葉と夕暮れ</div>
-        <div class="pump-pill-sub" id="pumpBuffBadge" style="display:none;">🔥 食事達成パンプアップ中（報酬1.5倍）</div>
+        <div class="level-pill" id="heroLevelPill" style="cursor:pointer;" title="タップで主人公名を変更">Lv.1 開拓者（見習い冒険者）✏️</div>
+        <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+          <div class="season-pill-sub" id="seasonBadgeText">🍁 11月・紅葉と夕暮れ</div>
+          <div class="pump-pill-sub" id="pumpBuffBadge" style="display:none;">🔥 食事達成 報酬1.5倍</div>
+        </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
         <button type="button" class="coord-btn" id="btnOpenCoord">👔 コーデ</button>
@@ -1204,7 +1312,7 @@
     <div class="town-hud-footer">
       <div class="hero-exp-strip">
         <div class="hero-exp-row">
-          <span>✨ 主人公経験値 (EXP)</span>
+          <span id="expHudLabelLeft">✨ 主人公経験値 (EXP)</span>
           <span id="expHudText">0 / 100 EXP (あと 100)</span>
         </div>
         <div class="hero-exp-bar-bg">
@@ -1240,20 +1348,21 @@
   <div class="inventory-bar">
     <div class="inv-item">
       <div class="inv-label">🪵 木材</div>
-      <div class="inv-val" id="matWood">99,999</div>
+      <div class="inv-val" id="matWood">10</div>
     </div>
     <div class="inv-item">
       <div class="inv-label">🪨 鉄鉱石</div>
-      <div class="inv-val" id="matIron">99,999</div>
+      <div class="inv-val" id="matIron">5</div>
     </div>
     <div class="inv-item">
       <div class="inv-label">💎 ダイヤ</div>
-      <div class="inv-val" id="matDiamond">99,999</div>
+      <div class="inv-val" id="matDiamond">0</div>
     </div>
     <div class="inv-item" style="border-color: rgba(168,85,247,0.6);">
       <div class="inv-label">🔮 召喚石</div>
-      <div class="inv-val" id="matCrystal" style="color:#e9d5ff;">99,999</div>
+      <div class="inv-val" id="matCrystal" style="color:#e9d5ff;">200</div>
     </div>
+  </div>
   </div>
 
   <!-- サボり復帰ボーナス表示 -->
@@ -1263,7 +1372,23 @@
 
   <!-- ==================== タブ1：行動・任務 ==================== -->
   <div class="tab-panel active" id="panel-quest">
-    <!-- ③ デイリーログイン宝箱（受取完了後は自動で非表示） -->
+    <!-- 今日のクエストを資産形成バー直下へ配置（完了で自動削除） -->
+    <div class="card-title-row" style="margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="card-title" id="todayQuestHeader">⚔️ 今日のクエスト</div>
+        <span class="combo-pill" id="comboStatusBadge" style="display:none;">🔥 2 COMBO (1.2x)</span>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button type="button" id="btnDeployRoutine" style="background:rgba(168,85,247,0.2); border:1px solid #a855f7; color:#e9d5ff; font-size:0.68rem; padding:3px 7px; border-radius:6px; cursor:pointer; font-weight:bold;">🔄 朝ルーティン展開</button>
+        <button type="button" id="btnResetRepeating" style="background:none; border:1px solid #38bdf8; color:#38bdf8; font-size:0.68rem; padding:3px 7px; border-radius:6px; cursor:pointer;">日課復活</button>
+      </div>
+    </div>
+    <div id="dailyFirst3Banner" style="background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.45); border-radius:8px; padding:5px 9px; font-size:0.7rem; color:#fde047; font-weight:800; margin-bottom:8px;">
+      🌟 本日の初回3タスクEXP 2倍ボーナス：残り <span id="dailyFirst3Left">3</span> 回
+    </div>
+    <div class="quest-list" id="todayQuestList" style="margin-bottom:12px;"></div>
+
+    <!-- デイリーログイン宝箱（受取完了後は自動で非表示） -->
     <div class="daily-chest-bar" id="dailyChestBar">
       <div>
         <div style="font-size:0.78rem; font-weight:900; color:#fef08a;" id="dailyChestTitle">🎁 本日のログイン宝箱（木箱）</div>
@@ -1272,8 +1397,8 @@
       <button type="button" id="btnOpenDailyChest" style="background:#fbbf24; color:#000; border:none; border-radius:8px; padding:7px 11px; font-size:0.74rem; font-weight:900; cursor:pointer; flex-shrink:0;">開封する</button>
     </div>
 
-    <!-- ② 週間レイドボス戦 -->
-    <div class="raid-card">
+    <!-- 週間レイドボス戦（討伐報酬受取後はその週は自動で非表示） -->
+    <div class="raid-card" id="weeklyRaidCard">
       <div class="card-title-row" style="margin-bottom:4px;">
         <div class="card-title" style="color:#fca5a5;" id="raidBossName">👹 週間レイド：先延ばしドラゴン</div>
         <span style="font-size:0.7rem; color:#fde047; font-weight:800;" id="raidHpText">1000 / 1000 HP</span>
@@ -1325,11 +1450,23 @@
       <button type="button" class="roulette-btn" id="btnSpinRoulette">🎲 迷ったら運命ルーレット（選ばれた任務は報酬2倍！）</button>
     </div>
 
-    <div class="card-title-row" style="margin-top:8px;">
-      <div class="card-title" id="todayQuestHeader">⚔️ 今日のクエスト</div>
-      <button type="button" id="btnResetRepeating" style="background:none; border:1px solid #38bdf8; color:#38bdf8; font-size:0.7rem; padding:3px 8px; border-radius:6px; cursor:pointer;">繰り返しリセット</button>
+    <!-- 🗺️ 日替わり特別指令（バウンティボード） -->
+    <div class="quick-log-card" style="border-color:rgba(251,191,36,0.45);">
+      <div class="card-title-row">
+        <div class="card-title" style="color:#fde047;">🗺️ 日替わり特別指令（バウンティ）</div>
+        <span style="font-size:0.66rem; color:#94a3b8;">達成で豪華ボーナス</span>
+      </div>
+      <div id="dailyBountyList"></div>
     </div>
-    <div class="quest-list" id="todayQuestList"></div>
+
+    <!-- 📜 行動熟練度（マスタリーLv.1〜99） -->
+    <div class="quick-log-card" style="border-color:rgba(16,185,129,0.45);">
+      <div class="card-title-row">
+        <div class="card-title" style="color:#6ee7b7;">📜 行動熟練度（マスタリーLv.1〜99）</div>
+        <span style="font-size:0.66rem; color:#94a3b8;">回数積み上げで永久報酬UP</span>
+      </div>
+      <div id="masteryGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;"></div>
+    </div>
   </div>
 
   <!-- ==================== タブ2：カロミル風 カロリー＆PFC管理 ==================== -->
@@ -1359,6 +1496,11 @@
         <div class="kcal-remain ok" id="kcalRemainBadge">残り 2,200 kcal</div>
       </div>
 
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#090d16; border:1px solid #1e293b; border-radius:8px; padding:5px 9px; margin-bottom:6px; font-size:0.72rem;">
+        <span style="color:#cbd5e1; font-weight:800;">🏅 PFCバランス評価：<strong id="pfcRankBadge" style="color:#fde047;">Bランク</strong></span>
+        <span style="color:#38bdf8; font-weight:800;">📖 グルメ図鑑：<strong id="gourmetDexCountText">0</strong>種</span>
+      </div>
+
       <div class="progress-bg" style="height:10px;">
         <div id="kcalProgressBar" style="background:linear-gradient(90deg,#10b981,#38bdf8); height:100%; width:0%; transition:width 0.35s;"></div>
       </div>
@@ -1385,18 +1527,44 @@
         <button type="button" id="btnOpenMealModal" style="background:linear-gradient(90deg,#059669,#10b981); color:#000; border:none; border-radius:10px; padding:10px 6px; font-weight:900; font-size:0.8rem; cursor:pointer;">＋ 手入力で記録</button>
         <button type="button" id="btnOpenSilentCam" style="background:linear-gradient(90deg,#ec4899,#8b5cf6); color:#fff; border:none; border-radius:10px; padding:10px 6px; font-weight:900; font-size:0.8rem; cursor:pointer;">📸 無音カメラAI解析</button>
       </div>
+
+      <!-- 💧 水分摂取（プロテイン・水2L）トラッカー -->
+      <div style="background:#090d16; border:1px solid rgba(56,189,248,0.45); border-radius:10px; padding:8px 10px; margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:0.74rem; font-weight:800; color:#bae6fd;">💧 本日の水分摂取：<strong id="waterMlVal" style="color:#fff;">0</strong> / 2,000 ml</span>
+          <button type="button" id="btnAddWater250" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.72rem; font-weight:900; cursor:pointer;">＋250ml飲む</button>
+        </div>
+        <div class="progress-bg" style="height:6px;">
+          <div id="waterProgressBar" style="background:#38bdf8; height:100%; width:0%; transition:width 0.3s;"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- ⑤ ボディメイク体重・体脂肪記録＆推移グラフ -->
+    <!-- ボディメイク体重・体脂肪記録＆推移グラフ（期間ソート＆ポイントタップ詳細） -->
     <div class="quick-log-card" style="border-color:rgba(168,85,247,0.45);">
       <div class="card-title-row">
         <div class="card-title" style="color:#e9d5ff;">📊 ボディメイク記録（体重・体脂肪率）</div>
         <span style="font-size:0.68rem; color:#94a3b8;" id="latestBodyStatText">未記録</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-bottom:8px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-bottom:7px;">
         <input type="number" id="inputBodyWeight" step="0.1" placeholder="体重 (kg)" style="padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
         <input type="number" id="inputBodyFat" step="0.1" placeholder="体脂肪 (%)" style="padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
         <button type="button" id="btnSaveBodyMetric" style="background:#a855f7; color:#fff; border:none; border-radius:8px; padding:0 12px; font-weight:900; font-size:0.76rem; cursor:pointer;">記録</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:3px; margin-bottom:6px;" id="bodyRangeTabs">
+        <button type="button" class="period-tab-btn active" data-range="week">週</button>
+        <button type="button" class="period-tab-btn" data-range="month">月</button>
+        <button type="button" class="period-tab-btn" data-range="year">年</button>
+        <button type="button" class="period-tab-btn" data-range="all">全期間</button>
+        <button type="button" class="period-tab-btn" data-range="custom">指定期間</button>
+      </div>
+      <div id="bodyCustomRangeRow" style="display:none; grid-template-columns:1fr auto 1fr; gap:4px; align-items:center; margin-bottom:6px;">
+        <input type="date" id="bodyStartDate" style="padding:4px; border-radius:6px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.7rem;">
+        <span style="font-size:0.7rem; color:#94a3b8;">〜</span>
+        <input type="date" id="bodyEndDate" style="padding:4px; border-radius:6px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.7rem;">
+      </div>
+      <div id="bodyPointDetailBanner" style="background:rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); border-radius:7px; padding:4px 8px; font-size:0.7rem; color:#f3e8ff; margin-bottom:5px; text-align:center;">
+        📍 グラフの丸ポイントをタップすると日付・体重・体脂肪率を表示します
       </div>
       <div id="bodyChartSvgBox" style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:6px;"></div>
     </div>
@@ -1445,11 +1613,11 @@
   <!-- ==================== タブ3：拠点クラフト（個別施設建築＆デコ自由配置） ==================== -->
   <div class="tab-panel" id="panel-craft">
     <div class="card-title-row">
-      <div class="card-title">⚒️ 拠点の建築・グレードアップ（最大Lv.10）</div>
+      <div class="card-title">⚒️ 拠点の建築・グレードアップ（最大Lv.30）</div>
       <span style="font-size:0.75rem; color:#fbbf24;" id="townProsperityText">拠点総合Lv.1</span>
     </div>
     <div style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); border-radius:8px; padding:7px 10px; font-size:0.74rem; color:#bae6fd; margin-bottom:10px;">
-      ⏳ <strong>建築タイマーシステム：</strong> レベルが上がるほど建築時間が長くなりますが、<strong>任務や事後報告を1回達成するごとに建築時間が30分短縮</strong>されます！
+      ⏳ <strong>建築＆施設活用：</strong> 拠点画面の建物を直接タップすると<strong>鍛冶屋売買・ジム放置育成・金庫利子・ホーム戦績</strong>が開きます！任務達成で建築<strong>5分短縮</strong>（⏳時短チケット所持：<span id="speedTicketCountText" style="color:#fde047; font-weight:900;">0</span>枚）
     </div>
     <div class="craft-grid" id="craftList"></div>
 
@@ -1471,7 +1639,7 @@
       <div class="deco-pos-panel" id="decoPosPanel"></div>
     </div>
 
-    <!-- ⑥ 実績・トロフィーシステム -->
+    <!-- 実績・トロフィーシステム -->
     <div class="quick-log-card" style="border-color:rgba(251,191,36,0.5);">
       <div class="card-title-row">
         <div class="card-title" style="color:#fde047;">🏆 実績・トロフィー (<span id="trophyProgressText">0 / 6</span>)</div>
@@ -1483,10 +1651,22 @@
 
   <!-- ==================== タブ4：図鑑・召喚（全100種・3段階進化対応） ==================== -->
   <div class="tab-panel" id="panel-dex">
+    <!-- ⚔️ 幻獣アリーナ（コマンドバトル先行実装） -->
+    <div class="quick-log-card" style="border-color:rgba(239,68,68,0.55); background:linear-gradient(145deg,#1e1b4b,#111827);">
+      <div class="card-title-row">
+        <div class="card-title" style="color:#fca5a5;">⚔️ 幻獣アリーナ（5属性バトル訓練）</div>
+        <span style="font-size:0.7rem; color:#fde047; font-weight:800;" id="arenaTicketsText">本日残り挑戦：3 / 3回</span>
+      </div>
+      <div style="font-size:0.68rem; color:#cbd5e1; margin-bottom:8px;">
+        火＞草＞水＞火 ／ 光⇔闇（有利1.5倍）！勝利で相棒EXP＋けいけんちアメ＋召喚石獲得！
+      </div>
+      <button type="button" id="btnStartArenaBattle" style="width:100%; background:linear-gradient(90deg,#ef4444,#f59e0b); color:#fff; border:none; border-radius:10px; padding:9px; font-weight:900; font-size:0.84rem; cursor:pointer;">🔥 相棒とアリーナバトルに挑戦する！</button>
+    </div>
+
     <div class="gacha-banner">
-      <div style="font-size:0.82rem; color:#e9d5ff; font-weight:bold;">✨ 召喚クリスタル 100個で1回召喚（全100種・3段階進化） ✨</div>
-      <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">排出率：N 55% / R 30% / SR 12% / SSR 3%（高レアほど大器晩成型）</div>
-      <div style="font-size:1.25rem; font-weight:900; color:#fbbf24; margin:4px 0;">所持クリスタル：<span id="gachaCrystalCount">99,999</span> 個</div>
+      <div style="font-size:0.82rem; color:#e9d5ff; font-weight:bold;">✨ 召喚クリスタル 100個で1回召喚（全100種・色違い実装） ✨</div>
+      <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">排出率：N 55% / R 30% / SR 12% / SSR 3%（低確率で✨色違い個体が出現！）</div>
+      <div style="font-size:1.25rem; font-weight:900; color:#fbbf24; margin:4px 0;">所持クリスタル：<span id="gachaCrystalCount">200</span> 個</div>
       <div class="gacha-btn-row">
         <button type="button" class="gacha-btn" id="pullGacha1Btn">🔮 1回召喚 (100個)</button>
         <button type="button" class="gacha-btn multi" id="pullGachaMultiBtn">🔥 まとめて連召喚</button>
@@ -1495,11 +1675,12 @@
 
     <div class="card-title-row">
       <div class="card-title">📖 幻獣図鑑 (<span id="dexCountText">1 / 100</span>)</div>
-      <span style="font-size:0.7rem; color:#6ee7b7;">Lv.3で第2形態 / Lv.6で最終進化</span>
+      <span style="font-size:0.7rem; color:#6ee7b7;">カードタップで詳細・装備・アメ育成・名前変更</span>
     </div>
     <div class="dex-filter-bar" id="dexFilterBar">
       <button type="button" class="dex-filter-btn active" data-filter="ALL">すべて(100)</button>
       <button type="button" class="dex-filter-btn" data-filter="UNLOCKED">所持のみ</button>
+      <button type="button" class="dex-filter-btn" data-filter="SHINY">✨色違い</button>
       <button type="button" class="dex-filter-btn" data-filter="SSR">SSR</button>
       <button type="button" class="dex-filter-btn" data-filter="SR">SR</button>
       <button type="button" class="dex-filter-btn" data-filter="R">R</button>
@@ -1575,7 +1756,7 @@
     <div class="quick-log-card" style="border-color: #1e293b;">
       <div class="card-title-row">
         <div class="card-title">💾 セーブデータのバックアップ・復元（自動移行対応）</div>
-        <span style="font-size:0.66rem; color:#6ee7b7;">Ver.6 互換保証</span>
+        <span style="font-size:0.66rem; color:#6ee7b7;">Ver.8 互換保証</span>
       </div>
       <p style="font-size:0.7rem; color:#94a3b8; margin-bottom:6px;">今後のアップデート後も古いバックアップデータを自動で最新形式へ変換して引き継ぎます。</p>
       <textarea id="backupTextarea" rows="4" style="width:100%; background:#090d16; color:#fff; border:1px solid #334155; border-radius:8px; padding:8px; font-size:0.78rem;"></textarea>
@@ -1665,16 +1846,62 @@
   <!-- 主人公コーディネートモーダル（重複装備＆鍛冶屋素材開発対応） -->
   <div class="modal-overlay" id="coordModal">
     <div class="modal-box" style="border:2px solid var(--accent-gold);">
-      <div style="font-weight:900; color:var(--accent-gold); margin-bottom:4px;">👔 主人公コーディネート＆武器屋開発</div>
-      <p style="font-size:0.7rem; color:#94a3b8; margin-bottom:8px;">装備アイテムは複数同時に重ね着できます！鍛冶工房Lvを上げると素材消費で強力な限定装備やカラーを開発できます。</p>
+      <div style="font-weight:900; color:var(--accent-gold); margin-bottom:4px;">👔 主人公コーディネート（部位スロット制限式）</div>
+      <p style="font-size:0.7rem; color:#94a3b8; margin-bottom:8px;">服装変更に加え、武器は最大2つ（二刀流）、背中・頭・オーラは各1つまで装備できます。</p>
       <div style="display:flex; justify-content:center; align-items:center; background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:12px; margin-bottom:10px;">
         <svg width="104" height="104" viewBox="-4 -3 24 21" class="hero-pixel-group" id="coordPreviewSvg"></svg>
       </div>
-      <div style="font-size:0.74rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">🧢 キャップ＆シャツカラー（単一選択）</div>
+      <div style="font-size:0.74rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">🧥 服装・コスチューム（シルエット変化）</div>
+      <div class="coord-grid" id="coordOutfitGrid"></div>
+      <div style="font-size:0.74rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">🧢 カラーリング</div>
       <div class="coord-grid" id="coordColorGrid"></div>
-      <div style="font-size:0.74rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">⚔️ 装備アイテム（複数同時装備OK・タップでON/OFF）</div>
+      <div style="font-size:0.74rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">⚔️ 装備アイテム（武器最大2 / 背中1 / 頭1 / オーラ1）</div>
       <div class="coord-grid" id="coordGearGrid"></div>
       <button type="button" class="btn-save" style="width:100%;" id="btnCloseCoord">完了</button>
+    </div>
+  </div>
+
+  <!-- 拠点施設ポップアップモーダル（鍛冶屋売買 / ジム放置育成 / 金庫利子 / マイホーム戦績） -->
+  <div class="modal-overlay" id="facilityModal">
+    <div class="modal-box" style="border:2px solid var(--accent-gold);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-weight:900; color:var(--accent-gold); font-size:0.95rem;" id="facilityModalTitle">⚒️ 施設メニュー</div>
+        <button type="button" id="btnCloseFacilityTop" style="background:none; border:none; color:#94a3b8; font-size:1.1rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="facilityModalBody"></div>
+      <button type="button" class="btn-cancel" style="width:100%; margin-top:10px;" id="btnCloseFacility">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 相棒モンスター詳細・ステータス・技・色違い切替・アメ育成モーダル -->
+  <div class="modal-overlay" id="buddyDetailModal">
+    <div class="modal-box" style="border:2px solid #38bdf8;">
+      <div id="buddyDetailBody"></div>
+      <button type="button" class="btn-cancel" style="width:100%; margin-top:10px;" id="btnCloseBuddyDetail">閉じる</button>
+    </div>
+  </div>
+
+  <!-- ⚔️ 幻獣アリーナコマンドバトルモーダル -->
+  <div class="modal-overlay" id="arenaModal">
+    <div class="modal-box" style="border:2px solid #ef4444;">
+      <div style="font-weight:900; color:#fca5a5; text-align:center; margin-bottom:8px;">⚔️ 幻獣アリーナ 5属性バトル</div>
+      <div id="arenaBattleBody"></div>
+      <button type="button" class="btn-cancel" style="width:100%; margin-top:8px;" id="btnCloseArena">バトルを終了</button>
+    </div>
+  </div>
+
+  <!-- 名前変更モーダル（主人公・相棒共通） -->
+  <div class="modal-overlay" id="renameModal">
+    <div class="modal-box">
+      <div style="font-weight:800; color:var(--accent-gold); margin-bottom:8px;" id="renameModalTitle">✏️ 名前を変更</div>
+      <div class="form-group">
+        <label>新しい名前（最大12文字）</label>
+        <input type="text" id="inputRenameVal" maxlength="12" placeholder="名前を入力">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnCancelRename">キャンセル</button>
+        <button type="button" class="btn-save" id="btnSaveRename">変更する</button>
+      </div>
     </div>
   </div>
 
@@ -1779,13 +2006,18 @@
         <input type="text" id="inputQuestName" placeholder="例：メルカリ出品3件 / 筋トレ">
       </div>
       <div class="form-group">
-        <label>頻度・曜日指定</label>
+        <label>頻度・曜日・期日指定</label>
         <select id="inputScheduleType">
           <option value="daily">毎日</option>
           <option value="weekly">曜日指定</option>
           <option value="monthlyDay">毎月指定日</option>
+          <option value="deadline">📅 期日指定（締切日あり・達成ボーナス付）</option>
           <option value="spot">単発（いつでも）</option>
         </select>
+      </div>
+      <div class="form-group" id="deadlineInputGroup" style="display:none;">
+        <label>締切日を選択</label>
+        <input type="date" id="inputDeadlineDate">
       </div>
       <div class="form-group" id="weeklyInputGroup" style="display:none;">
         <label>曜日を選択</label>
@@ -1851,14 +2083,22 @@
   const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
   const BUILDINGS_DEF = [
-    { id: "house", name: "🏡 マイホーム", shortLabel: "HOME", maxLv: 10, effect: "全行動の獲得EXP +10%/Lv", baseWood: 4, baseIron: 2, baseDia: 0 },
-    { id: "forge", name: "⚒️ クラフト鍛冶工房", shortLabel: "鍛冶", maxLv: 10, effect: "素材ドロップ量UP＆限定装備解放", baseWood: 5, baseIron: 3, baseDia: 0 },
-    { id: "gym", name: "🏋️ トレーニングジム", shortLabel: "ジム", maxLv: 10, effect: "獲得自由時間 +2分/Lv", baseWood: 4, baseIron: 4, baseDia: 0 },
-    { id: "vault", name: "💰 黄金の金庫", shortLabel: "金庫", maxLv: 10, effect: "獲得お小遣い +50円/Lv", baseWood: 5, baseIron: 5, baseDia: 1 }
+    { id: "house", name: "🏡 マイホーム", shortLabel: "HOME", maxLv: 30, effect: "全行動の獲得EXP +8%/Lv ＆ 努力レポート", baseWood: 4, baseIron: 2, baseDia: 0 },
+    { id: "forge", name: "⚒️ クラフト鍛冶工房", shortLabel: "鍛冶", maxLv: 30, effect: "素材ドロップUP ＆ 売買ショップ品揃え拡張", baseWood: 5, baseIron: 3, baseDia: 0 },
+    { id: "gym", name: "🏋️ トレーニングジム", shortLabel: "ジム", maxLv: 30, effect: "自由時間+2分/Lv ＆ 相棒放置育成枠・効率UP", baseWood: 4, baseIron: 4, baseDia: 0 },
+    { id: "vault", name: "💰 黄金の金庫", shortLabel: "金庫", maxLv: 30, effect: "お小遣い+50円/Lv ＆ 預けた素材の日利増加", baseWood: 5, baseIron: 5, baseDia: 1 }
   ];
 
-  // 本番仕様：レベル別リアル建築時間（秒）
-  const BUILD_DURATION_SEC = [0, 900, 3600, 10800, 21600, 43200, 64800, 86400, 129600, 172800, 259200];
+  // 本番仕様：最大Lv.30対応の建築時間（秒）
+  function getBuildDurationSec(nextLv) {
+    if (nextLv <= 1) return 600;
+    if (nextLv <= 3) return 1800;
+    if (nextLv <= 6) return 3600;
+    if (nextLv <= 10) return 7200;
+    if (nextLv <= 15) return 14400;
+    if (nextLv <= 20) return 28800;
+    return 43200;
+  }
 
   function formatDuration(sec) {
     if (sec <= 0) return "0秒";
@@ -1870,6 +2110,52 @@
     return `${s}秒`;
   }
 
+  // 主人公レベル上限Lv.50・緩やかな必要EXPキャップ制（Lv.15以降は一律1,200EXP）
+  function getHeroRequiredExp(lv) {
+    if (lv >= 50) return 999999;
+    return Math.min(1200, 100 + (lv - 1) * 75);
+  }
+
+  // 5属性定義（火・水・草・光・闇：パズドラ式相性）
+  const ATTR_DEFS = {
+    fire: { key: "fire", label: "🔥火", name: "火属性", cls: "attr-fire", strongAgainst: "grass", weakAgainst: "water" },
+    water: { key: "water", label: "💧水", name: "水属性", cls: "attr-water", strongAgainst: "fire", weakAgainst: "grass" },
+    grass: { key: "grass", label: "🌿草", name: "草属性", cls: "attr-grass", strongAgainst: "water", weakAgainst: "fire" },
+    light: { key: "light", label: "✨光", name: "光属性", cls: "attr-light", strongAgainst: "dark", weakAgainst: "dark" },
+    dark: { key: "dark", label: "🌑闇", name: "闇属性", cls: "attr-dark", strongAgainst: "light", weakAgainst: "light" }
+  };
+
+  function getAttrMultiplier(atkAttr, defAttr) {
+    if (atkAttr === "fire" && defAttr === "grass") return 1.5;
+    if (atkAttr === "grass" && defAttr === "water") return 1.5;
+    if (atkAttr === "water" && defAttr === "fire") return 1.5;
+    if (atkAttr === "fire" && defAttr === "water") return 0.75;
+    if (atkAttr === "water" && defAttr === "grass") return 0.75;
+    if (atkAttr === "grass" && defAttr === "fire") return 0.75;
+    if ((atkAttr === "light" && defAttr === "dark") || (atkAttr === "dark" && defAttr === "light")) return 1.5;
+    return 1.0;
+  }
+
+  // 主人公服装（シルエット変化）
+  const COORD_OUTFITS = [
+    { id: "adventurer", name: "👕 冒険者オーバーオール", reqLv: 1, forgeReqLv: 0 },
+    { id: "knight", name: "🛡️ 聖騎士プレート鎧", reqLv: 5, forgeReqLv: 0 },
+    { id: "ninja", name: "🥷 隠密忍び装束", reqLv: 10, forgeReqLv: 0 },
+    { id: "mage", name: "🧙 大賢者のローブ", reqLv: 15, forgeReqLv: 0 },
+    { id: "fighter", name: "🥋 武闘家の道着", reqLv: 20, forgeReqLv: 0 },
+    { id: "suit", name: "👔 ビジネス冒険者スーツ", reqLv: 1, forgeReqLv: 3, cost: { wood: 10, iron: 10, diamond: 1 } }
+  ];
+
+  // 鍛冶屋で購入できる「相棒用装備・持ち物」
+  const BUDDY_GEARS_DEF = [
+    { id: "b_collar", name: "📿 闘志の首輪", slot: "acc", forgeReqLv: 1, cost: { wood: 6, iron: 4, diamond: 0 }, atkBonus: 12, hpBonus: 30, perkText: "バトル攻撃+12 / HP+30" },
+    { id: "b_claw", name: "🗡️ 鋼鉄の戦爪", slot: "weapon", forgeReqLv: 2, cost: { wood: 8, iron: 8, diamond: 0 }, atkBonus: 22, hpBonus: 10, perkText: "バトル攻撃+22 / 鉄鉱石+1" },
+    { id: "b_charm", name: "🍀 幸運の鈴", slot: "acc", forgeReqLv: 4, cost: { wood: 12, iron: 10, diamond: 1 }, atkBonus: 10, hpBonus: 50, perkText: "獲得EXP +10% / HP+50" },
+    { id: "b_wing", name: "🪽 疾風の翼飾り", slot: "acc", forgeReqLv: 6, cost: { wood: 16, iron: 14, diamond: 1 }, atkBonus: 18, hpBonus: 40, perkText: "素早さ+25 / 自由時間+3分" },
+    { id: "b_fang", name: "🔥 紅蓮の竜牙", slot: "weapon", forgeReqLv: 9, cost: { wood: 22, iron: 20, diamond: 2 }, atkBonus: 45, hpBonus: 40, perkText: "バトル攻撃+45 / 召喚石+15" },
+    { id: "b_orb", name: "👑 覇王の宝珠", slot: "acc", forgeReqLv: 14, cost: { wood: 30, iron: 30, diamond: 4 }, atkBonus: 40, hpBonus: 120, perkText: "全ステ大幅UP / お小遣い+100円" }
+  ];
+
   // オリジナル拠点テーマ（C案：立体クォータービューSVGの屋根・壁・トリム配色）
   const TOWN_THEMES = [
     { id: "standard", name: "🏡 スタンダード", cost: { wood: 0, iron: 0, diamond: 0 }, roofMain: "#b91c1c", roofSide: "#7f1d1d", wallMain: "#f8fafc", wallSide: "#cbd5e1", trim: "#78350f" },
@@ -1878,7 +2164,7 @@
     { id: "golden", name: "👑 黄金神殿", cost: { wood: 20, iron: 20, diamond: 3 }, roofMain: "#f59e0b", roofSide: "#b45309", wallMain: "#fef9c3", wallSide: "#fde047", trim: "#d97706" }
   ];
 
-  // ⑥ 実績・トロフィー定義
+  // 実績・トロフィー定義
   const TROPHIES_DEF = [
     { id: "tr_hero5", name: "🌟 冒険者の覚醒", desc: "主人公Lv.5到達", rewardCrystal: 150, check: d => d.level >= 5 },
     { id: "tr_town10", name: "🏰 開拓都市の主", desc: "拠点総合Lv.10到達", rewardCrystal: 200, check: d => ((d.buildings.house||0)+(d.buildings.gym||0)+(d.buildings.forge||0)+(d.buildings.vault||0)) >= 10 },
@@ -2070,180 +2356,141 @@
         });
       });
     });
-
-    const generalDishes = [
-      ["味噌ラーメン", 740, 26.0, 28.0, 92.0],
-      ["醤油ラーメン", 580, 22.0, 16.0, 84.0],
-      ["豚骨ラーメン", 790, 28.0, 34.0, 88.0],
-      ["塩ラーメン", 540, 21.0, 14.0, 80.0],
-      ["つけ麺", 850, 32.0, 22.0, 128.0],
-      ["二郎系ラーメン（野菜マシ）", 1280, 54.0, 58.0, 132.0],
-      ["家系ラーメン", 880, 31.0, 42.0, 91.0],
-      ["担々麺", 860, 27.0, 44.0, 86.0],
-      ["冷やし中華", 560, 21.0, 15.0, 82.0],
-      ["焼きそば（ソース）", 610, 16.0, 24.0, 81.0],
-      ["ナポリタン", 680, 20.0, 24.0, 94.0],
-      ["カルボナーラ", 830, 28.0, 44.0, 78.0],
-      ["ミートソーススパゲッティ", 650, 24.0, 20.0, 91.0],
-      ["たらこスパゲッティ", 590, 21.0, 19.0, 82.0],
-      ["カツ丼", 890, 34.0, 32.0, 112.0],
-      ["親子丼", 680, 31.0, 18.0, 95.0],
-      ["天丼", 820, 22.0, 31.0, 108.0],
-      ["うな重", 780, 32.0, 28.0, 96.0],
-      ["海鮮丼", 640, 34.0, 12.0, 94.0],
-      ["チャーハン", 720, 18.0, 26.0, 98.0],
-      ["オムライス", 790, 22.0, 31.0, 102.0],
-      ["カレーライス（ポーク）", 760, 19.0, 24.0, 114.0],
-      ["カツカレー", 1080, 34.0, 46.0, 128.0],
-      ["ハヤシライス", 740, 18.0, 25.0, 106.0],
-      ["焼き餃子（6個）", 340, 13.0, 18.0, 31.0],
-      ["麻婆豆腐（1人前）", 380, 21.0, 26.0, 14.0],
-      ["回鍋肉（1人前）", 450, 19.0, 34.0, 16.0],
-      ["青椒肉絲（1人前）", 360, 22.0, 24.0, 13.0],
-      ["エビチリ（1人前）", 340, 20.0, 18.0, 24.0],
-      ["鶏の唐揚げ（5個）", 480, 28.0, 32.0, 18.0],
-      ["とんかつ（ロース1枚）", 520, 26.0, 36.0, 22.0],
-      ["アジフライ（2枚）", 390, 22.0, 24.0, 21.0],
-      ["ハンバーグ（デミグラス）", 460, 24.0, 31.0, 19.0],
-      ["ステーキ（サーロイン200g）", 680, 38.0, 54.0, 2.0],
-      ["カットステーキ（赤身200g）", 340, 42.0, 17.0, 1.5],
-      ["お好み焼き（豚玉）", 560, 22.0, 26.0, 58.0],
-      ["たこ焼き（8個）", 440, 14.0, 18.0, 54.0],
-      ["寿司盛り合わせ（10貫）", 540, 28.0, 11.0, 78.0],
-      ["刺身盛り合わせ（1人前）", 210, 32.0, 8.0, 1.5],
-      ["冷奴（1丁）", 160, 15.0, 9.0, 4.0],
-      ["枝豆（1皿）", 135, 11.5, 6.2, 8.9],
-      ["ポテトサラダ（1皿）", 190, 3.2, 12.5, 16.0],
-      ["シーザーサラダ（1皿）", 220, 7.5, 17.0, 9.5],
-      ["味噌汁（わかめ・豆腐）", 48, 3.2, 1.4, 5.4],
-      ["豚汁（1杯）", 165, 8.5, 9.2, 11.5],
-      ["ショートケーキ（1個）", 365, 4.8, 22.5, 35.8],
-      ["チーズケーキ（1個）", 320, 5.6, 21.0, 26.5],
-      ["シュークリーム（1個）", 230, 4.2, 14.8, 19.6],
-      ["プリン（1個）", 185, 5.5, 7.8, 22.4],
-      ["バニラアイスクリーム（1カップ）", 240, 4.2, 13.5, 25.0],
-      ["板チョコレート（1枚50g）", 279, 3.8, 17.4, 26.8],
-      ["ポテトチップス（1袋60g）", 336, 2.8, 21.6, 32.8],
-      ["大福もち（1個）", 235, 4.2, 0.5, 53.2],
-      ["どら焼き（1個）", 285, 6.1, 2.4, 59.5],
-      ["クロワッサン（1個）", 215, 4.1, 12.2, 22.0],
-      ["メロンパン（1個）", 395, 7.2, 11.8, 64.5],
-      ["カレーパン（1個）", 355, 7.8, 19.5, 36.8],
-      ["あんぱん（1個）", 280, 7.5, 2.2, 57.5]
-    ];
-    const mults = [
-      { suffix: "（一人前・標準）", m: 1.0 },
-      { suffix: "（ハーフ・小盛）", m: 0.65 },
-      { suffix: "（大盛・1.4倍）", m: 1.4 }
-    ];
-    generalDishes.forEach(([dName, k, p, f, c]) => {
-      mults.forEach(sz => {
-        CHAIN_MENU_DB.push({
-          chain: "一般外食・料理",
-          name: `${dName}${sz.suffix}`,
-          kcal: Math.round(k * sz.m),
-          p: Math.round(p * sz.m * 10) / 10,
-          f: Math.round(f * sz.m * 10) / 10,
-          c: Math.round(c * sz.m * 10) / 10
-        });
-      });
-    });
-
-    const extraChainItems = [
-      ["スタバ", "キャラメルフラペチーノ（Tall）", 302, 3.8, 11.2, 46.8],
-      ["スタバ", "ダークモカチップフラペチーノ（Tall）", 345, 5.2, 14.8, 48.2],
-      ["スタバ", "抹茶クリームフラペチーノ（Tall）", 322, 4.8, 12.1, 48.9],
-      ["スタバ", "ソイラテ（Tall）", 178, 8.9, 6.5, 21.2],
-      ["スタバ", "ハム＆マリボーチーズ 石窯フィローネ", 342, 18.4, 14.2, 35.1],
-      ["スタバ", "根菜チキン サラダラップ", 204, 10.2, 7.8, 23.5],
-      ["回転寿司", "まぐろ（2貫）", 84, 7.2, 0.5, 12.4],
-      ["回転寿司", "サーモン（2貫）", 118, 6.4, 4.8, 12.5],
-      ["回転寿司", "はまち・ぶり（2貫）", 126, 6.8, 5.6, 12.4],
-      ["回転寿司", "えび（2貫）", 74, 6.1, 0.4, 12.2],
-      ["回転寿司", "いか（2貫）", 72, 5.8, 0.3, 12.3],
-      ["回転寿司", "たまご（2貫）", 108, 4.2, 2.8, 16.5],
-      ["回転寿司", "いくら軍艦（2貫）", 96, 6.5, 2.6, 12.1],
-      ["回転寿司", "ねぎまぐろ軍艦（2貫）", 112, 5.9, 4.2, 12.6],
-      ["回転寿司", "茶碗蒸し", 95, 7.8, 4.2, 6.1],
-      ["餃子の王将", "餃子（1人前6個）", 346, 13.8, 17.5, 33.2],
-      ["餃子の王将", "炒飯（1人前）", 755, 19.2, 27.4, 104.5],
-      ["餃子の王将", "天津飯（1人前）", 820, 22.5, 24.8, 122.0],
-      ["餃子の王将", "ニラレバ炒め", 415, 24.6, 26.8, 18.5],
-      ["餃子の王将", "鶏の唐揚（1人前）", 540, 34.2, 35.6, 20.4],
-      ["CoCo壱", "ポークカレー（普通300g）", 756, 16.8, 21.4, 121.5],
-      ["CoCo壱", "ロースカツカレー（普通300g）", 1152, 34.5, 48.2, 142.0],
-      ["CoCo壱", "パリパリチキンカレー（普通300g）", 1068, 36.2, 41.5, 135.8],
-      ["CoCo壱", "ほうれん草カレー（普通300g）", 798, 18.5, 23.8, 124.2],
-      ["ケンタッキー", "オリジナルチキン（1ピース）", 218, 18.3, 13.6, 5.7],
-      ["ケンタッキー", "カーネルクリスピー（1ピース）", 119, 8.7, 6.3, 6.9],
-      ["ケンタッキー", "チキンフィレバーガー", 415, 24.8, 17.2, 40.2],
-      ["ケンタッキー", "ツイスター（ペッパーマヨ）", 358, 17.5, 17.8, 32.1],
-      ["ケンタッキー", "ビスケット（1個）", 200, 3.2, 9.8, 24.6],
-      ["モスバーガー", "モスバーガー", 369, 16.4, 17.5, 36.5],
-      ["モスバーガー", "テリヤキバーガー", 374, 15.2, 18.2, 37.4],
-      ["モスバーガー", "モス野菜バーガー", 342, 14.8, 15.6, 35.8],
-      ["モスバーガー", "ソイモス野菜バーガー", 318, 13.5, 13.2, 36.4],
-      ["モスバーガー", "モスの菜摘（テリヤキチキン）", 215, 18.2, 11.4, 9.8],
-      ["ガスト", "チーズINハンバーグ", 726, 35.8, 51.2, 30.4],
-      ["ガスト", "若鶏のグリル ガーリックソース", 584, 38.5, 39.2, 18.6],
-      ["ガスト", "山盛りポテトフライ", 648, 7.8, 34.5, 76.2],
-      ["ガスト", "明太クリームカルボナーラ", 792, 26.4, 41.2, 78.5]
-    ];
-    extraChainItems.forEach(([chain, name, kcal, p, f, c]) => {
-      CHAIN_MENU_DB.push({ chain, name, kcal, p, f, c });
-    });
   })();
 
-  // 主人公コーディネートマスター
   const COORD_COLORS = [
-    { id: "red", name: "クラシックレッド", cap: "#c82333", shirt: "#c82333", reqLv: 1, forgeReqLv: 0 },
-    { id: "blue", name: "コバルトブルー", cap: "#2563eb", shirt: "#1d4ed8", reqLv: 2, forgeReqLv: 0 },
-    { id: "emerald", name: "フォレストグリーン", cap: "#10b981", shirt: "#047857", reqLv: 4, forgeReqLv: 0 },
-    { id: "purple", name: "ロイヤルパープル", cap: "#8b5cf6", shirt: "#6d28d9", reqLv: 6, forgeReqLv: 0 },
-    { id: "black", name: "シャドウブラック", cap: "#334155", shirt: "#0f172a", reqLv: 8, forgeReqLv: 0 },
-    { id: "gold", name: "チャンピオンゴールド", cap: "#fbbf24", shirt: "#d97706", reqLv: 10, forgeReqLv: 0 },
-    { id: "crimson_forge", name: "🔥 鍛冶特製・紅蓮焔", cap: "#f43f5e", shirt: "#881337", reqLv: 1, forgeReqLv: 2, cost: { wood: 8, iron: 6, diamond: 0 } },
-    { id: "cyber_forge", name: "⚡ 鍛冶特製・蒼雷電光", cap: "#06b6d4", shirt: "#164e63", reqLv: 1, forgeReqLv: 4, cost: { wood: 12, iron: 10, diamond: 1 } },
-    { id: "divine_forge", name: "🌈 鍛冶神話・白銀聖王", cap: "#f8fafc", shirt: "#eab308", reqLv: 1, forgeReqLv: 7, cost: { wood: 20, iron: 18, diamond: 3 } }
+    { id: "red", name: "🔥 情熱のレッド", cap: "#dc2626", shirt: "#2563eb", reqLv: 1, forgeReqLv: 0 },
+    { id: "emerald", name: "🌿 新緑のエメラルド", cap: "#10b981", shirt: "#065f46", reqLv: 3, forgeReqLv: 0 },
+    { id: "gold", name: "👑 黄金のチャンピオン", cap: "#f59e0b", shirt: "#78350f", reqLv: 6, forgeReqLv: 0 },
+    { id: "shadow", name: "🌑 漆黒のシャドウ", cap: "#334155", shirt: "#0f172a", reqLv: 10, forgeReqLv: 0 },
+    { id: "crimson_forge", name: "⚒️ 鍛冶特製・紅蓮", cap: "#be123c", shirt: "#881337", reqLv: 1, forgeReqLv: 2, cost: { wood: 6, iron: 6, diamond: 0 } },
+    { id: "cyber_forge", name: "⚡ 鍛冶特製・蒼雷", cap: "#0284c7", shirt: "#1e3a8a", reqLv: 1, forgeReqLv: 4, cost: { wood: 10, iron: 12, diamond: 1 } }
   ];
 
   const COORD_GEARS = [
-    { id: "sword", name: "🗡️ 冒険者の鉄剣", reqLv: 2, forgeReqLv: 0 },
-    { id: "cape", name: "🧣 疾風のロングマント", reqLv: 4, forgeReqLv: 0 },
-    { id: "shield", name: "🛡️ 聖騎士の青盾", reqLv: 6, forgeReqLv: 0 },
-    { id: "crown", name: "👑 覇王の黄金王冠", reqLv: 8, forgeReqLv: 0 },
-    { id: "aura", name: "✨ 伝説の黄金オーラ", reqLv: 10, forgeReqLv: 0 },
-    { id: "dual_blade", name: "⚔️ 【鍛冶開発】炎の双剣", reqLv: 1, forgeReqLv: 1, cost: { wood: 6, iron: 4, diamond: 0 } },
-    { id: "dragon_shield", name: "🐉 【鍛冶開発】竜鱗の大盾", reqLv: 1, forgeReqLv: 3, cost: { wood: 10, iron: 8, diamond: 1 } },
-    { id: "phoenix_wing", name: "🔥 【鍛冶開発】不死鳥の翼", reqLv: 1, forgeReqLv: 5, cost: { wood: 16, iron: 14, diamond: 2 } },
-    { id: "halo_ring", name: "💫 【鍛冶開発】神聖光輪リング", reqLv: 1, forgeReqLv: 8, cost: { wood: 25, iron: 20, diamond: 4 } }
+    { id: "sword", name: "🗡️ 冒険者の鉄剣", slot: "weapon", reqLv: 2, forgeReqLv: 0 },
+    { id: "shield", name: "🛡️ 蒼穹のバックラー", slot: "weapon", reqLv: 4, forgeReqLv: 0 },
+    { id: "cape", name: "🧣 疾風の紫マント", slot: "back", reqLv: 7, forgeReqLv: 0 },
+    { id: "crown", name: "👑 覇王の黄金王冠", slot: "head", reqLv: 12, forgeReqLv: 0 },
+    { id: "dual_blade", name: "⚔️ 鍛冶特製・紅蓮双刃", slot: "weapon", reqLv: 1, forgeReqLv: 3, cost: { wood: 8, iron: 10, diamond: 0 } },
+    { id: "dragon_shield", name: "🐉 鍛冶特製・竜鱗大盾", slot: "weapon", reqLv: 1, forgeReqLv: 5, cost: { wood: 12, iron: 14, diamond: 1 } },
+    { id: "phoenix_wing", name: "🔥 鍛冶特製・不死鳥の翼", slot: "back", reqLv: 1, forgeReqLv: 7, cost: { wood: 16, iron: 16, diamond: 2 } },
+    { id: "halo_ring", name: "💫 鍛冶特製・神聖光輪", slot: "head", reqLv: 1, forgeReqLv: 9, cost: { wood: 20, iron: 20, diamond: 2 } },
+    { id: "aura", name: "✨ 覚醒の黄金オーラ", slot: "aura", reqLv: 15, forgeReqLv: 0 }
   ];
 
-  // 全100体の幻獣マスター
+  // 全100体の幻獣マスター（5属性・ポケモン準拠6ステータス・3技[物理/特殊/変化]・育成特典付き）
   const MONSTER_ARCHETYPES = [
-    { art: "dragon", baseName: "ワイバーン" },
-    { art: "wolf", baseName: "フェンリル" },
-    { art: "fox", baseName: "キュウビ" },
-    { art: "hawk", baseName: "ガルーダ" },
-    { art: "golem", baseName: "ゴーレム" },
-    { art: "serpent", baseName: "リヴァイア" },
-    { art: "lion", baseName: "レグルス" },
-    { art: "mantis", baseName: "カマイタチ" },
-    { art: "turtle", baseName: "ゲンブ" },
-    { art: "god", baseName: "バハムート" }
+    {
+      art: "dragon", baseName: "ワイバーン", perkType: "exp", perkLabel: "獲得EXP", perkVal: [5, 10],
+      skills: [
+        { name: "ドラゴンクロー", cat: "physical", power: 80, desc: "鋭い爪で切り裂く物理攻撃" },
+        { name: "ブレイズメテオ", cat: "special", power: 110, desc: "灼熱の隕石を落とす強力特殊技" },
+        { name: "りゅうのまい", cat: "status", power: 0, effect: "buffAtk", val: 1.3, desc: "自分のこうげき・とくこうを1.3倍に強化" }
+      ]
+    },
+    {
+      art: "wolf", baseName: "フェンリル", perkType: "wood", perkLabel: "木材ドロップ", perkVal: [1, 2],
+      skills: [
+        { name: "ファングラッシュ", cat: "physical", power: 85, desc: "神速の牙で噛み砕く物理攻撃" },
+        { name: "絶氷の咆哮", cat: "special", power: 100, desc: "凍てつく波動を放つ特殊技" },
+        { name: "いかくの遠吠え", cat: "status", power: 0, effect: "debuffAtk", val: 0.75, desc: "相手の攻撃力を25%ダウンさせる" }
+      ]
+    },
+    {
+      art: "fox", baseName: "キュウビ", perkType: "crystal", perkLabel: "召喚石ボーナス", perkVal: [5, 12],
+      skills: [
+        { name: "しっぽアタック", cat: "physical", power: 70, desc: "九本の尾で叩きつける物理攻撃" },
+        { name: "九尾の神楽火", cat: "special", power: 115, desc: "神秘の霊火で焼き尽くす特殊技" },
+        { name: "いやしの霊光", cat: "status", power: 0, effect: "heal", val: 0.4, desc: "自分のHPを最大HPの40%回復する" }
+      ]
+    },
+    {
+      art: "hawk", baseName: "ガルーダ", perkType: "time", perkLabel: "自由時間", perkVal: [2, 5],
+      skills: [
+        { name: "ゴッドバード", cat: "physical", power: 95, desc: "急降下で突撃する物理攻撃" },
+        { name: "エアロスラッシュ", cat: "special", power: 100, desc: "真空の刃を飛ばす特殊技" },
+        { name: "おいかぜ", cat: "status", power: 0, effect: "buffAtk", val: 1.25, desc: "気流に乗り攻撃力を1.25倍に高める" }
+      ]
+    },
+    {
+      art: "golem", baseName: "ゴーレム", perkType: "iron", perkLabel: "鉄鉱石ドロップ", perkVal: [1, 2],
+      skills: [
+        { name: "メガトンパンチ", cat: "physical", power: 90, desc: "巨腕で粉砕する重い物理攻撃" },
+        { name: "アースクエイク", cat: "special", power: 105, desc: "大地の衝撃波を放つ特殊技" },
+        { name: "てっぺき", cat: "status", power: 0, effect: "buffDef", val: 1.4, desc: "自分のぼうぎょ・とくぼうを1.4倍に強化" }
+      ]
+    },
+    {
+      art: "serpent", baseName: "リヴァイア", perkType: "time", perkLabel: "自由時間", perkVal: [2, 4],
+      skills: [
+        { name: "アクアテイル", cat: "physical", power: 85, desc: "大波を纏った尾で殴る物理攻撃" },
+        { name: "タイダルウェイブ", cat: "special", power: 110, desc: "巨大津波で飲み込む特殊技" },
+        { name: "アクアリング", cat: "status", power: 0, effect: "heal", val: 0.35, desc: "水のベールで最大HPの35%回復" }
+      ]
+    },
+    {
+      art: "lion", baseName: "レグルス", perkType: "exp", perkLabel: "獲得EXP", perkVal: [6, 12],
+      skills: [
+        { name: "獅子王の牙", cat: "physical", power: 90, desc: "王者の覇気で噛みつく物理攻撃" },
+        { name: "サンダーバースト", cat: "special", power: 105, desc: "黄金の雷撃を放つ特殊技" },
+        { name: "おたけび", cat: "status", power: 0, effect: "debuffDef", val: 0.75, desc: "相手の防御力を25%ダウンさせる" }
+      ]
+    },
+    {
+      art: "mantis", baseName: "カマイタチ", perkType: "wood", perkLabel: "木材ドロップ", perkVal: [1, 3],
+      skills: [
+        { name: "シザークロス", cat: "physical", power: 85, desc: "双鎌で交差斬りする物理攻撃" },
+        { name: "真空烈風波", cat: "special", power: 100, desc: "かまいたちの旋風を放つ特殊技" },
+        { name: "つるぎのまい", cat: "status", power: 0, effect: "buffAtk", val: 1.35, desc: "鋭さを研ぎ澄まし攻撃力1.35倍" }
+      ]
+    },
+    {
+      art: "turtle", baseName: "ゲンブ", perkType: "money", perkLabel: "お小遣い", perkVal: [50, 100],
+      skills: [
+        { name: "ヘビーボンバー", cat: "physical", power: 85, desc: "巨体で押し潰す物理攻撃" },
+        { name: "ハイドロカノン", cat: "special", power: 110, desc: "超高圧の水流砲を放つ特殊技" },
+        { name: "玄武の結界", cat: "status", power: 0, effect: "buffDef", val: 1.45, desc: "鉄壁の結界で防御力を1.45倍に強化" }
+      ]
+    },
+    {
+      art: "god", baseName: "バハムート", perkType: "money", perkLabel: "お小遣い", perkVal: [80, 150],
+      skills: [
+        { name: "カタストロフィ", cat: "physical", power: 100, desc: "天地を砕く神話の物理攻撃" },
+        { name: "ギガフレア", cat: "special", power: 125, desc: "すべてを消滅させる究極特殊技" },
+        { name: "創世の再生", cat: "status", power: 0, effect: "heal", val: 0.45, desc: "神聖な力で最大HPの45%を回復" }
+      ]
+    }
   ];
+
+  // 技分類イラストバッジ（物理・特殊・変化を一目で識別）
+  function renderSkillCategoryBadge(cat, size = 18) {
+    if (cat === "physical") {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:middle; flex-shrink:0;"><rect x="1" y="1" width="22" height="22" rx="5" fill="#ea580c"/><polygon points="12,3 14.5,9 21,7.5 16.5,12.5 20.5,18 14,16 11,21 9.5,15 3.5,16.5 8,11.5 4.5,6 10.5,8.5" fill="#fef08a"/></svg>`;
+    }
+    if (cat === "special") {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:middle; flex-shrink:0;"><rect x="1" y="1" width="22" height="22" rx="5" fill="#2563eb"/><circle cx="12" cy="12" r="8" fill="none" stroke="#93c5fd" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="#fef08a"/></svg>`;
+    }
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:middle; flex-shrink:0;"><rect x="1" y="1" width="22" height="22" rx="5" fill="#16a34a"/><path d="M12,19 C12,19 5,14 5,9.5 C5,7 7,5.5 9,5.5 C10.5,5.5 11.5,6.5 12,7.5 C12.5,6.5 13.5,5.5 15,5.5 C17,5.5 19,7 19,9.5 C19,14 12,19 12,19 Z" fill="#bbf7d0"/></svg>`;
+  }
+
+  function getSkillCategoryLabel(cat) {
+    if (cat === "physical") return "💥物理技";
+    if (cat === "special") return "🌀特殊技";
+    return "💚変化技";
+  }
 
   const MONSTER_VARIANTS = [
-    { prefix: "リーフ", c1: "#16a34a", c2: "#86efac", glow: "#4ade80", rarity: "N" },
-    { prefix: "アクア", c1: "#2563eb", c2: "#93c5fd", glow: "#38bdf8", rarity: "N" },
-    { prefix: "フレイム", c1: "#dc2626", c2: "#fca5a5", glow: "#f87171", rarity: "N" },
-    { prefix: "アース", c1: "#92400e", c2: "#fcd34d", glow: "#fbbf24", rarity: "N" },
-    { prefix: "ポイズン", c1: "#7e22ce", c2: "#e9d5ff", glow: "#c084fc", rarity: "R" },
-    { prefix: "サンダー", c1: "#ca8a04", c2: "#fef08a", glow: "#fde047", rarity: "R" },
-    { prefix: "フロスト", c1: "#0891b2", c2: "#cffafe", glow: "#22d3ee", rarity: "R" },
-    { prefix: "シャドウ", c1: "#1e1b4b", c2: "#f472b6", glow: "#ec4899", rarity: "SR" },
-    { prefix: "クリムゾン", c1: "#7f1d1d", c2: "#fbbf24", glow: "#f59e0b", rarity: "SR" },
-    { prefix: "【SSR】聖光", c1: "#d97706", c2: "#fef9c3", glow: "#f43f5e", rarity: "SSR" }
+    { prefix: "リーフ", attr: "grass", c1: "#16a34a", c2: "#86efac", glow: "#4ade80", s1: "#ec4899", s2: "#fbcfe8", rarity: "N" },
+    { prefix: "アクア", attr: "water", c1: "#2563eb", c2: "#93c5fd", glow: "#38bdf8", s1: "#0d9488", s2: "#99f6e4", rarity: "N" },
+    { prefix: "フレイム", attr: "fire", c1: "#dc2626", c2: "#fca5a5", glow: "#f87171", s1: "#2563eb", s2: "#93c5fd", rarity: "N" },
+    { prefix: "ガイア", attr: "grass", c1: "#15803d", c2: "#fde047", glow: "#a3e635", s1: "#7c3aed", s2: "#ddd6fe", rarity: "N" },
+    { prefix: "シャドウ", attr: "dark", c1: "#581c87", c2: "#e9d5ff", glow: "#c084fc", s1: "#be123c", s2: "#fecdd3", rarity: "R" },
+    { prefix: "シャイン", attr: "light", c1: "#ca8a04", c2: "#fef08a", glow: "#fde047", s1: "#0284c7", s2: "#bae6fd", rarity: "R" },
+    { prefix: "フロスト", attr: "water", c1: "#0891b2", c2: "#cffafe", glow: "#22d3ee", s1: "#4f46e5", s2: "#c7d2fe", rarity: "R" },
+    { prefix: "アビス", attr: "dark", c1: "#1e1b4b", c2: "#f472b6", glow: "#ec4899", s1: "#064e3b", s2: "#6ee7b7", rarity: "SR" },
+    { prefix: "クリムゾン", attr: "fire", c1: "#7f1d1d", c2: "#fbbf24", glow: "#f59e0b", s1: "#111827", s2: "#f43f5e", rarity: "SR" },
+    { prefix: "【SSR】聖光", attr: "light", c1: "#d97706", c2: "#fef9c3", glow: "#f43f5e", s1: "#4c1d95", s2: "#38bdf8", rarity: "SSR" }
   ];
 
   const MONSTER_DEX = [];
@@ -2251,23 +2498,89 @@
     const arch = MONSTER_ARCHETYPES[i % MONSTER_ARCHETYPES.length];
     const vari = MONSTER_VARIANTS[Math.floor(i / MONSTER_ARCHETYPES.length)];
     const numStr = String(i + 1).padStart(3, "0");
+    const rareMult = vari.rarity === "SSR" ? 1.45 : (vari.rarity === "SR" ? 1.25 : (vari.rarity === "R" ? 1.1 : 1.0));
     MONSTER_DEX.push({
       id: i + 1,
       num: numStr,
       name: `${vari.prefix}${arch.baseName}`,
+      attr: vari.attr,
       art: arch.art,
       c1: vari.c1,
       c2: vari.c2,
       glow: vari.glow,
-      rarity: vari.rarity
+      s1: vari.s1,
+      s2: vari.s2,
+      rarity: vari.rarity,
+      skills: arch.skills,
+      skill1: arch.skills[0].name,
+      skill2: arch.skills[1].name,
+      perkType: arch.perkType,
+      perkLabel: arch.perkLabel,
+      perkVal: arch.perkVal,
+      baseHp: Math.round((110 + (i % 10) * 12) * rareMult),
+      baseAtk: Math.round((28 + ((i + 3) % 10) * 4) * rareMult),
+      baseDef: Math.round((24 + ((i + 5) % 10) * 4) * rareMult),
+      baseSpAtk: Math.round((28 + ((i + 2) % 10) * 4) * rareMult),
+      baseSpDef: Math.round((24 + ((i + 6) % 10) * 4) * rareMult),
+      baseSpd: Math.round((20 + ((i + 7) % 10) * 3) * rareMult)
     });
   }
 
+  function getMonsterDisplayName(id) {
+    const m = MONSTER_DEX.find(x => x.id === id) || MONSTER_DEX[0];
+    const nick = appData.buddyNicknames && appData.buddyNicknames[id];
+    const shinyTag = (appData.shinyActiveIds || []).includes(id) ? "✨" : "";
+    return shinyTag + (nick ? nick : m.name);
+  }
+
+  function getMonsterStats(id) {
+    const m = MONSTER_DEX.find(x => x.id === id) || MONSTER_DEX[0];
+    const lv = getBuddyLevel(id);
+    const stage = getBuddyEvolutionStage(lv);
+    const gearIds = (appData.buddyGearsMap && appData.buddyGearsMap[id]) || [];
+    let gHp = 0, gAtk = 0;
+    gearIds.forEach(gid => {
+      const g = BUDDY_GEARS_DEF.find(x => x.id === gid);
+      if (g) { gHp += g.hpBonus; gAtk += g.atkBonus; }
+    });
+    const mult = (1 + (lv - 1) * 0.14) * (1 + (stage - 1) * 0.15);
+    return {
+      lv,
+      stage,
+      hp: Math.round(m.baseHp * mult) + gHp,
+      atk: Math.round(m.baseAtk * mult) + gAtk,
+      def: Math.round((m.baseDef || m.baseAtk) * mult) + Math.floor(gAtk * 0.5),
+      spAtk: Math.round((m.baseSpAtk || m.baseAtk) * mult) + gAtk,
+      spDef: Math.round((m.baseSpDef || m.baseAtk) * mult) + Math.floor(gAtk * 0.5),
+      spd: Math.round(m.baseSpd * (1 + (lv - 1) * 0.1))
+    };
+  }
+
+  // 図鑑全体の育成特典（Lv.3第2形態／Lv.6第3形態へ進化した相棒の永久パッシブ合算）
+  function getTotalBuddyPerks() {
+    const res = { expPct: 0, wood: 0, iron: 0, crystal: 0, time: 0, money: 0 };
+    (appData.unlockedIds || []).forEach(id => {
+      const m = MONSTER_DEX.find(x => x.id === id);
+      if (!m) return;
+      const st = getBuddyEvolutionStage(getBuddyLevel(id));
+      if (st >= 2) {
+        const val = st >= 3 ? m.perkVal[1] : m.perkVal[0];
+        if (m.perkType === "exp") res.expPct += val;
+        if (m.perkType === "wood") res.wood += val;
+        if (m.perkType === "iron") res.iron += val;
+        if (m.perkType === "crystal") res.crystal += val;
+        if (m.perkType === "time") res.time += val;
+        if (m.perkType === "money") res.money += val;
+      }
+    });
+    return res;
+  }
+
   function getBuddyRequiredExpPerLevel(rarity) {
-    if (rarity === "SSR") return 300;
-    if (rarity === "SR") return 200;
-    if (rarity === "R") return 140;
-    return 100;
+    if (rarity === "SSR") return 260;
+    if (rarity === "SR") return 180;
+    if (rarity === "R") return 130;
+    return 95;
   }
 
   function getBuddyLevel(id) {
@@ -2283,17 +2596,28 @@
     return 1;
   }
 
-  function renderMonsterSvg(m, size = 56, level = 1) {
+  function renderMonsterSvg(m, size = 56, level = 1, forceShiny = null) {
     const stage = getBuddyEvolutionStage(level);
-    const uid = `m_${m.id}_${stage}_${Math.floor(Math.random() * 99999)}`;
+    const isShiny = forceShiny !== null ? forceShiny : (typeof appData !== "undefined" && Array.isArray(appData.shinyActiveIds) && appData.shinyActiveIds.includes(m.id));
+    const col1 = isShiny ? m.s1 : m.c1;
+    const col2 = isShiny ? m.s2 : m.c2;
+    const uid = `m_${m.id}_${stage}_${isShiny ? "s" : "n"}_${Math.floor(Math.random() * 99999)}`;
+
+    const shinySparkles = isShiny ? `
+      <g>
+        <polygon points="16,18 18,24 24,26 18,28 16,34 14,28 8,26 14,24" fill="#fef08a"/>
+        <polygon points="84,14 86,20 92,22 86,24 84,30 82,24 76,22 82,20" fill="#38bdf8"/>
+        <polygon points="82,70 84,74 88,76 84,78 82,82 80,78 76,76 80,74" fill="#f472b6"/>
+      </g>
+    ` : "";
 
     const stage2Features = stage >= 2 ? `
       <g opacity="0.88">
         <path d="M22,86 Q10,64 20,46 Q14,34 26,22 Q32,12 40,24 Q50,6 60,24 Q68,12 74,22 Q86,34 80,46 Q90,64 78,86 Z" fill="${m.glow}" opacity="0.45"/>
         <path d="M28,84 Q20,66 28,50 Q24,38 35,28 Q42,18 50,28 Q58,18 65,28 Q76,38 72,50 Q80,66 72,84 Z" fill="#ffffff" opacity="0.35"/>
       </g>
-      <polygon points="18,46 4,28 24,36" fill="${m.c2}" stroke="#090d16" stroke-width="1.5"/>
-      <polygon points="82,46 96,28 76,36" fill="${m.c2}" stroke="#090d16" stroke-width="1.5"/>
+      <polygon points="18,46 4,28 24,36" fill="${col2}" stroke="#090d16" stroke-width="1.5"/>
+      <polygon points="82,46 96,28 76,36" fill="${col2}" stroke="#090d16" stroke-width="1.5"/>
     ` : "";
 
     const stage3Features = stage >= 3 ? `
@@ -2305,24 +2629,24 @@
     ` : "";
 
     const bodyShapes = {
-      dragon: `<path d="M24,62 Q16,42 32,32 L42,20 L50,28 L58,20 L68,32 Q84,42 76,62 L66,82 L50,74 L34,82 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><path d="M36,44 Q50,36 64,44 L60,68 L40,68 Z" fill="${m.c2}" opacity="0.85"/><polygon points="35,36 44,41 37,44" fill="#fff"/><polygon points="65,36 56,41 63,44" fill="#fff"/>`,
-      wolf: `<path d="M24,22 L36,34 L64,34 L76,22 L74,56 L62,82 L38,82 L26,56 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><path d="M32,52 L50,44 L68,52 L58,76 L42,76 Z" fill="${m.c2}"/><polygon points="36,42 45,46 37,48" fill="#fef08a"/><polygon points="64,42 55,46 63,48" fill="#fef08a"/>`,
+      dragon: `<path d="M24,62 Q16,42 32,32 L42,20 L50,28 L58,20 L68,32 Q84,42 76,62 L66,82 L50,74 L34,82 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><path d="M36,44 Q50,36 64,44 L60,68 L40,68 Z" fill="${col2}" opacity="0.85"/><polygon points="35,36 44,41 37,44" fill="#fff"/><polygon points="65,36 56,41 63,44" fill="#fff"/>`,
+      wolf: `<path d="M24,22 L36,34 L64,34 L76,22 L74,56 L62,82 L38,82 L26,56 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><path d="M32,52 L50,44 L68,52 L58,76 L42,76 Z" fill="${col2}"/><polygon points="36,42 45,46 37,48" fill="#fef08a"/><polygon points="64,42 55,46 63,48" fill="#fef08a"/>`,
       fox: `<path d="M20,20 L38,36 L62,36 L80,20 L72,56 L50,82 L28,56 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><circle cx="40" cy="46" r="3.5" fill="#fff"/><circle cx="60" cy="46" r="3.5" fill="#fff"/>`,
       hawk: `<path d="M10,38 Q30,24 50,30 Q70,24 90,38 L68,56 L58,82 L42,82 L32,56 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><polygon points="44,46 56,46 50,58" fill="#fbbf24" stroke="#090d16" stroke-width="1.5"/>`,
       golem: `<rect x="26" y="24" width="48" height="56" rx="10" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><circle cx="43" cy="40" r="3" fill="${m.glow}"/><circle cx="57" cy="40" r="3" fill="${m.glow}"/>`,
       serpent: `<path d="M32,78 Q18,56 38,44 Q60,34 46,20 Q68,24 66,46 Q64,66 76,78 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><circle cx="53" cy="29" r="3" fill="#fef08a"/>`,
-      lion: `<circle cx="50" cy="48" r="28" fill="${m.c2}" stroke="#090d16" stroke-width="2.5"/><circle cx="50" cy="50" r="19" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2"/>`,
+      lion: `<circle cx="50" cy="48" r="28" fill="${col2}" stroke="#090d16" stroke-width="2.5"/><circle cx="50" cy="50" r="19" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2"/>`,
       mantis: `<path d="M36,28 L50,20 L64,28 L60,54 L68,80 L50,70 L32,80 L40,54 Z" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/>`,
-      turtle: `<ellipse cx="50" cy="56" rx="30" ry="22" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><circle cx="50" cy="32" r="10" fill="${m.c2}" stroke="#090d16" stroke-width="2"/>`,
-      god: `<polygon points="50,16 74,42 64,82 36,82 26,42" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><polygon points="50,26 64,46 50,70 36,46" fill="${m.c2}" opacity="0.9"/>`
+      turtle: `<ellipse cx="50" cy="56" rx="30" ry="22" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><circle cx="50" cy="32" r="10" fill="${col2}" stroke="#090d16" stroke-width="2"/>`,
+      god: `<polygon points="50,16 74,42 64,82 36,82 26,42" fill="url(#grad_${uid})" stroke="#090d16" stroke-width="2.5"/><polygon points="50,26 64,46 50,70 36,46" fill="${col2}" opacity="0.9"/>`
     };
 
     return `
       <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="grad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${m.c2}"/>
-            <stop offset="55%" stop-color="${m.c1}"/>
+            <stop offset="0%" stop-color="${col2}"/>
+            <stop offset="55%" stop-color="${col1}"/>
             <stop offset="100%" stop-color="#090d16"/>
           </linearGradient>
           <radialGradient id="aura_${uid}" cx="50%" cy="50%" r="50%">
@@ -2333,6 +2657,7 @@
         ${stage3Features}
         ${stage2Features}
         ${bodyShapes[m.art] || bodyShapes.dragon}
+        ${shinySparkles}
       </svg>
     `;
   }
@@ -2353,7 +2678,8 @@
   ];
 
   const DEFAULT_DATA = {
-    schemaVersion: 6,
+    schemaVersion: 8,
+    heroName: "開拓者",
     level: 1,
     exp: 0,
     streak: 1,
@@ -2363,6 +2689,8 @@
     iron: 5,
     diamond: 0,
     crystal: 200,
+    speedTickets: 1,
+    expCandies: { S: 2, M: 1, L: 0 },
     rewardTime: 15,
     rewardMoney: 500,
     rewardConfig: {
@@ -2375,6 +2703,8 @@
     mealLogs: {},
     buildings: { house: 1, gym: 0, forge: 0, vault: 0 },
     buildingTimers: {},
+    gymTrainingSlots: [],
+    vaultDeposits: { wood: 0, iron: 0, diamond: 0, crystal: 0, lastInterestDate: new Date().toISOString().split("T")[0] },
     townTheme: "standard",
     unlockedThemes: ["standard"],
     townSlots: { frontLeft: "house", backLeft: "forge", backRight: "gym", frontRight: "vault" },
@@ -2383,9 +2713,19 @@
     decoPositions: {},
     selectedDecoId: "fountain",
     seasonOverride: "auto",
-    heroCoord: { color: "red", gears: [] },
+    heroCoord: { outfit: "adventurer", color: "red", gears: [] },
+    craftedOutfits: [],
     craftedColors: [],
     craftedGears: [],
+    ownedBuddyGears: [],
+    buddyGearsMap: {},
+    buddyNicknames: {},
+    shinyUnlockedIds: [],
+    shinyActiveIds: [],
+    arenaDate: "",
+    arenaBattlesToday: 0,
+    dailyFirst3Date: "",
+    dailyFirst3Done: 0,
     customChainMenus: [],
     calPeriod: "day",
     calorieTargets: {
@@ -2409,6 +2749,16 @@
     raidDefeatedCount: 0,
     bodyMetrics: [],
     claimedTrophies: [],
+    comboCount: 0,
+    lastComboTime: 0,
+    actionMastery: {},
+    bountyDate: "",
+    bountyTasksDone: 0,
+    bountyNoFreeTimeClaimed: false,
+    bountyClaimedIds: [],
+    waterDate: "",
+    waterMl: 0,
+    bodyChartRange: "week",
     goal: { name: "独立・資産形成目標", current: 250, target: 1000, unit: "万円" },
     quests: [
       { id: 101, name: "朝の筋トレ（ベンチプレス）", scheduleType: "weekly", days: [1, 3, 5], exp: 30, time: 10, money: 200, completed: false },
@@ -2421,11 +2771,22 @@
     const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
     const merged = Object.assign({}, base, rawParsed || {});
     const prevVer = (rawParsed && rawParsed.schemaVersion) || 0;
-    merged.schemaVersion = 7;
+    merged.schemaVersion = 8;
 
     if (prevVer < 6) {
       merged.quickActions = JSON.parse(JSON.stringify(DEFAULT_QUICK_ACTIONS));
     }
+    if (!merged.heroName) merged.heroName = "開拓者";
+    if (typeof merged.speedTickets !== "number") merged.speedTickets = 1;
+    if (!merged.expCandies || typeof merged.expCandies !== "object") merged.expCandies = { S: 2, M: 1, L: 0 };
+    if (!Array.isArray(merged.gymTrainingSlots)) merged.gymTrainingSlots = [];
+    merged.vaultDeposits = Object.assign({}, base.vaultDeposits, merged.vaultDeposits || {});
+    if (!Array.isArray(merged.craftedOutfits)) merged.craftedOutfits = [];
+    if (!Array.isArray(merged.ownedBuddyGears)) merged.ownedBuddyGears = [];
+    if (!merged.buddyGearsMap || typeof merged.buddyGearsMap !== "object") merged.buddyGearsMap = {};
+    if (!merged.buddyNicknames || typeof merged.buddyNicknames !== "object") merged.buddyNicknames = {};
+    if (!Array.isArray(merged.shinyUnlockedIds)) merged.shinyUnlockedIds = [];
+    if (!Array.isArray(merged.shinyActiveIds)) merged.shinyActiveIds = [];
 
     merged.rewardConfig = Object.assign({}, base.rewardConfig, merged.rewardConfig || {});
     if (!merged.buddyExpMap || typeof merged.buddyExpMap !== "object") {
@@ -2455,7 +2816,8 @@
     if (!Array.isArray(merged.activeDecos)) merged.activeDecos = [];
     if (!merged.decoPositions || typeof merged.decoPositions !== "object") merged.decoPositions = {};
     if (!merged.selectedDecoId) merged.selectedDecoId = "fountain";
-    if (!merged.heroCoord || typeof merged.heroCoord !== "object") merged.heroCoord = { color: "red", gears: [] };
+    if (!merged.heroCoord || typeof merged.heroCoord !== "object") merged.heroCoord = { outfit: "adventurer", color: "red", gears: [] };
+    if (!merged.heroCoord.outfit) merged.heroCoord.outfit = "adventurer";
     if (!Array.isArray(merged.heroCoord.gears)) {
       merged.heroCoord.gears = (merged.heroCoord.gear && merged.heroCoord.gear !== "none") ? [merged.heroCoord.gear] : [];
     }
@@ -2465,6 +2827,12 @@
     if (!Array.isArray(merged.cheatDays)) merged.cheatDays = [];
     if (!Array.isArray(merged.bodyMetrics)) merged.bodyMetrics = [];
     if (!Array.isArray(merged.claimedTrophies)) merged.claimedTrophies = [];
+    if (typeof merged.comboCount !== "number") merged.comboCount = 0;
+    if (typeof merged.lastComboTime !== "number") merged.lastComboTime = 0;
+    if (!merged.actionMastery || typeof merged.actionMastery !== "object") merged.actionMastery = {};
+    if (!Array.isArray(merged.bountyClaimedIds)) merged.bountyClaimedIds = [];
+    if (typeof merged.waterMl !== "number") merged.waterMl = 0;
+    if (!merged.bodyChartRange) merged.bodyChartRange = "week";
     if (!Array.isArray(merged.unlockedIds) || merged.unlockedIds.length === 0) merged.unlockedIds = [1];
     merged.goal = Object.assign({}, base.goal, merged.goal || {});
     if (!Array.isArray(merged.quests)) merged.quests = base.quests;
@@ -2493,6 +2861,24 @@
   let tempMealPresetEditList = [];
   let silentVideoStream = null;
   let draggingDecoId = null;
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
 
   function getDecoPos(decoId) {
     const def = TOWN_DECOS.find(d => d.id === decoId) || TOWN_DECOS[0];
@@ -2551,47 +2937,104 @@
   }
 
   function checkAndGrantTrophies() {
-    if (!appData.claimedTrophies) appData.claimedTrophies = [];
-    let newlyUnlocked = false;
+    if (!Array.isArray(appData.claimedTrophies)) appData.claimedTrophies = [];
     TROPHIES_DEF.forEach(tr => {
       if (!appData.claimedTrophies.includes(tr.id) && tr.check(appData)) {
         appData.claimedTrophies.push(tr.id);
         appData.crystal += tr.rewardCrystal;
-        newlyUnlocked = true;
         showToast(`🏆 実績解除「${tr.name}」！召喚石+${tr.rewardCrystal}`);
       }
     });
-    if (newlyUnlocked) triggerJuice(true);
   }
 
-  function grantActionRewards(baseExp, baseTime, baseMoney, multiplier = 1, actionLabel = "行動達成") {
+  function renderTrophySection() {
+    const grid = document.getElementById("trophyGrid");
+    const progText = document.getElementById("trophyProgressText");
+    if (!grid || !progText) return;
+    const claimed = new Set(appData.claimedTrophies || []);
+    progText.textContent = `${claimed.size} / ${TROPHIES_DEF.length}`;
+    grid.innerHTML = TROPHIES_DEF.map(tr => {
+      const isUnlocked = claimed.has(tr.id);
+      return `
+        <div class="trophy-item ${isUnlocked ? "unlocked" : ""}">
+          <div style="font-size:0.75rem; font-weight:900; color:${isUnlocked ? "#fde047" : "#cbd5e1"};">${isUnlocked ? "✅ " : "🔒 "}${tr.name}</div>
+          <div style="font-size:0.65rem; color:#94a3b8; margin:2px 0;">${tr.desc}</div>
+          <div style="font-size:0.64rem; color:#6ee7b7; font-weight:bold;">報酬：🔮 +${tr.rewardCrystal}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function grantActionRewards(baseExp, baseTime, baseMoney, multiplier = 1, actionLabel = "行動達成", isDeadlineBonus = false) {
     const today = getLocalDateStr(new Date());
     if (appData.lastActiveDate !== today) {
       appData.streak = (appData.streak || 0) + 1;
       appData.lastActiveDate = today;
     }
 
-    let mult = multiplier;
+    // 毎日初回3タスクEXP 2倍ボーナスチェック
+    if (appData.dailyFirst3Date !== today) {
+      appData.dailyFirst3Date = today;
+      appData.dailyFirst3Done = 0;
+    }
+    let expMult = multiplier;
+    if (appData.dailyFirst3Done < 3) {
+      expMult *= 2;
+      appData.dailyFirst3Done++;
+    }
+
+    // 🔥 コンボ・連鎖システム（60分以内に連続達成で最大2.0倍）
+    const nowTs = Date.now();
+    if (appData.lastComboTime && (nowTs - appData.lastComboTime) <= 3600 * 1000) {
+      appData.comboCount = (appData.comboCount || 0) + 1;
+    } else {
+      appData.comboCount = 1;
+    }
+    appData.lastComboTime = nowTs;
+    const comboMult = Math.min(2.0, 1 + Math.max(0, appData.comboCount - 1) * 0.1);
+    expMult *= comboMult;
+
+    // 📜 行動熟練度（マスタリーLv.1〜99）加算
+    if (!appData.actionMastery) appData.actionMastery = {};
+    const mKey = actionLabel.slice(0, 12);
+    appData.actionMastery[mKey] = (appData.actionMastery[mKey] || 0) + 1;
+    const masteryLv = Math.min(99, Math.floor(appData.actionMastery[mKey] / 3) + 1);
+    const masteryMoneyBonus = (masteryLv - 1) * 15;
+
+    // 🗺️ 日替わり特別指令カウント
+    if (appData.bountyDate !== today) {
+      appData.bountyDate = today;
+      appData.bountyTasksDone = 0;
+      appData.bountyClaimedIds = [];
+    }
+    appData.bountyTasksDone = (appData.bountyTasksDone || 0) + 1;
+
+    let mult = multiplier * comboMult;
     if (appData.comebackBoost) {
       mult *= 2;
+      expMult *= 2;
       appData.comebackBoost = false;
     }
     if (isCaloriePumpUpActive()) {
       mult *= 1.5;
+      expMult *= 1.5;
     }
 
-    const houseBonus = 1 + (appData.buildings.house || 0) * 0.1;
+    // 連続ログイン倍率（1日ごとに+5%、最大+100%）
+    const streakBonus = 1 + Math.min(1.0, (appData.streak || 0) * 0.05);
+    const perks = getTotalBuddyPerks();
+    const houseBonus = 1 + (appData.buildings.house || 0) * 0.08 + (perks.expPct / 100);
     const forgeLv = appData.buildings.forge || 0;
     const vaultLv = appData.buildings.vault || 0;
     const gymLv = appData.buildings.gym || 0;
 
-    const gainedExp = Math.round(baseExp * mult * houseBonus);
-    const gainedTime = Math.round((baseTime + gymLv * 2) * mult);
-    const gainedMoney = Math.round((baseMoney + vaultLv * 50) * mult);
-    const gainedCrystal = Math.round(40 * mult);
+    const gainedExp = Math.round(baseExp * expMult * houseBonus * streakBonus);
+    const gainedTime = Math.round((baseTime + gymLv * 2 + perks.time) * mult);
+    const gainedMoney = Math.round((baseMoney + vaultLv * 50 + perks.money + masteryMoneyBonus) * mult);
+    const gainedCrystal = Math.round((40 + perks.crystal + (isDeadlineBonus ? 50 : 0)) * mult);
 
-    const gainedWood = Math.round((Math.floor(Math.random() * 3) + 1 + forgeLv) * mult);
-    const gainedIron = Math.round((Math.random() < 0.65 + forgeLv * 0.08 ? 1 + Math.floor(forgeLv / 2) : 0) * mult);
+    const gainedWood = Math.round((Math.floor(Math.random() * 3) + 1 + forgeLv + perks.wood) * mult);
+    const gainedIron = Math.round((Math.random() < 0.65 + forgeLv * 0.08 ? 1 + Math.floor(forgeLv / 2) + perks.iron : perks.iron) * mult);
     const gainedDia = Math.round((Math.random() < 0.25 + forgeLv * 0.05 ? 1 : 0) * mult);
 
     appData.wood += gainedWood;
@@ -2612,26 +3055,27 @@
 
     recordActionLog(actionLabel, gainedExp);
 
-    // 建築中の施設があれば30分（1800秒）短縮
+    // 建築中の施設があれば5分（300秒）短縮
     let shortenedCount = 0;
     if (appData.buildingTimers) {
       Object.keys(appData.buildingTimers).forEach(bId => {
         if (appData.buildingTimers[bId] > Date.now()) {
-          appData.buildingTimers[bId] = Math.max(Date.now(), appData.buildingTimers[bId] - 1800 * 1000);
+          appData.buildingTimers[bId] = Math.max(Date.now(), appData.buildingTimers[bId] - 300 * 1000);
           shortenedCount++;
         }
       });
     }
 
     appData.exp += gainedExp;
-    let nextExp = appData.level * 100;
+    let nextExp = getHeroRequiredExp(appData.level);
     let leveledUp = false;
-    while (appData.exp >= nextExp) {
+    while (appData.level < 50 && appData.exp >= nextExp) {
       appData.exp -= nextExp;
       appData.level++;
-      nextExp = appData.level * 100;
+      nextExp = getHeroRequiredExp(appData.level);
       leveledUp = true;
     }
+    if (appData.level >= 50) appData.exp = 0;
 
     checkAndGrantTrophies();
     triggerJuice(leveledUp || buddyEvolved);
@@ -2640,11 +3084,11 @@
 
     const dropStr = `🪵+${gainedWood}${gainedIron ? ` 🪨+${gainedIron}` : ''}${gainedDia ? ` 💎+${gainedDia}` : ''}`;
     const evoStr = buddyEvolved ? ` ✨相棒が第${newStage}段階へ進化！` : "";
-    const shortStr = shortenedCount > 0 ? ` ⏳建築30分短縮！` : "";
+    const shortStr = shortenedCount > 0 ? ` ⏳建築5分短縮！` : "";
     showToast(`${leveledUp ? `🎉Lv.${appData.level}UP! ` : ''}+${gainedExp}EXP / ${dropStr}${evoStr}${shortStr}`);
   }
 
-  // 本番仕様：建築タイマー開始 ＆ 完了受取処理
+  // 本番仕様：建築タイマー開始 ＆ 完了受取処理（最大Lv.30）
   function upgradeBuilding(bId) {
     const def = BUILDINGS_DEF.find(b => b.id === bId);
     const curLv = appData.buildings[bId] || 0;
@@ -2670,7 +3114,7 @@
     // 建築中なら残り時間案内
     if (endTime && Date.now() < endTime) {
       const remSec = Math.ceil((endTime - Date.now()) / 1000);
-      showToast(`⏳ 建築中です（残り ${formatDuration(remSec)} / 任務達成で30分短縮！）`);
+      showToast(`⏳ 建築中です（残り ${formatDuration(remSec)} / 任務達成で5分短縮！）`);
       return;
     }
 
@@ -2688,7 +3132,7 @@
     appData.diamond -= costD;
 
     const nextLv = curLv + 1;
-    const durSec = BUILD_DURATION_SEC[nextLv] || 900;
+    const durSec = getBuildDurationSec(nextLv);
     appData.buildingTimers[bId] = Date.now() + durSec * 1000;
     triggerJuice(false);
     saveData();
@@ -2794,16 +3238,24 @@
   function toggleQuest(id) {
     const q = appData.quests.find(item => item.id === id);
     if (!q) return;
-    if (!q.completed) {
-      q.completed = true;
-      const mult = appData.boostedQuestId === q.id ? 2 : 1;
-      if (appData.boostedQuestId === q.id) appData.boostedQuestId = null;
-      grantActionRewards(q.exp, q.time || 10, q.money || 200, mult, q.name);
-    } else {
-      q.completed = false;
-      saveData();
-      renderAll();
+    const todayStr = getLocalDateStr(new Date());
+    const mult = appData.boostedQuestId === q.id ? 2 : 1;
+    if (appData.boostedQuestId === q.id) appData.boostedQuestId = null;
+
+    let isDeadlineBonus = false;
+    if (q.scheduleType === "deadline" && q.deadlineDate && todayStr <= q.deadlineDate) {
+      isDeadlineBonus = true;
     }
+
+    // 単発・期日指定はリストから完全削除、繰り返しタスクは今日の分を完了にして一覧から消去（翌日復活）
+    if (q.scheduleType === "spot" || q.scheduleType === "deadline") {
+      appData.quests = appData.quests.filter(item => item.id !== id);
+    } else {
+      q.completed = true;
+      q.completedDate = todayStr;
+    }
+
+    grantActionRewards(q.exp, q.time || 10, q.money || 200, mult, q.name, isDeadlineBonus);
   }
 
   function spinRoulette() {
@@ -2826,10 +3278,9 @@
       return;
     }
     appData.buddyId = id;
-    const m = MONSTER_DEX.find(x => x.id === id);
     saveData();
     renderAll();
-    if (m) showToast(`🐉 相棒を「${m.name}」に変更しました！`);
+    showToast(`🐉 相棒を「${getMonsterDisplayName(id)}」に変更しました！`);
   }
 
   function executeGachaPulls(times) {
@@ -2848,6 +3299,8 @@
       const targetRarity = r < 3 ? "SSR" : (r < 15 ? "SR" : (r < 45 ? "R" : "N"));
       const pool = MONSTER_DEX.filter(m => m.rarity === targetRarity);
       const picked = pool[Math.floor(Math.random() * pool.length)];
+      // 色違い判定（約1%の超希少出現）
+      const gotShiny = Math.random() < 0.01;
       const isNew = !appData.unlockedIds.includes(picked.id);
       if (isNew) {
         appData.unlockedIds.push(picked.id);
@@ -2855,8 +3308,17 @@
         if (!appData.buddyExpMap) appData.buddyExpMap = {};
         appData.buddyExpMap[picked.id] = (appData.buddyExpMap[picked.id] || 0) + 80;
       }
+      if (gotShiny) {
+        if (!appData.shinyUnlockedIds) appData.shinyUnlockedIds = [];
+        if (!appData.shinyActiveIds) appData.shinyActiveIds = [];
+        if (!appData.shinyUnlockedIds.includes(picked.id)) {
+          appData.shinyUnlockedIds.push(picked.id);
+          appData.shinyActiveIds.push(picked.id);
+        }
+        hasHighRare = true;
+      }
       if (targetRarity === "SSR" || targetRarity === "SR") hasHighRare = true;
-      results.push({ monster: picked, isNew });
+      results.push({ monster: picked, isNew, gotShiny });
     }
 
     checkAndGrantTrophies();
@@ -2874,14 +3336,16 @@
     grid.style.overflowY = "auto";
     grid.innerHTML = results.map(res => {
       const m = res.monster;
+      const attrObj = ATTR_DEFS[m.attr] || ATTR_DEFS.fire;
       const badgeCol = m.rarity === "SSR" ? "#ec4899" : (m.rarity === "SR" ? "#f59e0b" : (m.rarity === "R" ? "#0284c7" : "#475569"));
       return `
-        <div style="background:#090d16; border:1px solid ${badgeCol}; border-radius:10px; padding:8px; display:flex; align-items:center; gap:8px; text-align:left;">
-          <div style="flex-shrink:0;">${renderMonsterSvg(m, 44, getBuddyLevel(m.id))}</div>
+        <div style="background:#090d16; border:1px solid ${res.gotShiny ? "#fde047" : badgeCol}; border-radius:10px; padding:8px; display:flex; align-items:center; gap:8px; text-align:left;">
+          <div style="flex-shrink:0;">${renderMonsterSvg(m, 44, getBuddyLevel(m.id), res.gotShiny)}</div>
           <div style="min-width:0;">
             <span style="background:${badgeCol}; color:#fff; font-size:0.6rem; font-weight:900; padding:1px 5px; border-radius:4px;">${m.rarity}</span>
-            <span style="font-size:0.64rem; color:${res.isNew ? "#fde047" : "#6ee7b7"}; font-weight:bold; margin-left:4px;">${res.isNew ? "NEW!" : "+80EXP"}</span>
-            <div style="font-size:0.76rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${m.name}</div>
+            <span class="attr-badge ${attrObj.cls}" style="margin-left:2px;">${attrObj.label}</span>
+            <span style="font-size:0.62rem; color:${res.gotShiny ? "#fde047" : (res.isNew ? "#fde047" : "#6ee7b7")}; font-weight:bold; margin-left:3px;">${res.gotShiny ? "✨色違い!" : (res.isNew ? "NEW!" : "+80EXP")}</span>
+            <div style="font-size:0.74rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${res.gotShiny ? "✨" : ""}${m.name}</div>
           </div>
         </div>
       `;
@@ -2933,7 +3397,6 @@
       let art = `<ellipse cx="0" cy="14" rx="34" ry="12" fill="rgba(0,0,0,0.38)"/>`;
 
       if (lv === 0) {
-        // Lv.0：未建築の更地・設計杭
         art += `
           <polygon points="0,2 28,12 0,22 -28,12" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>
           <rect x="-18" y="4" width="3" height="10" fill="#d97706"/>
@@ -2941,13 +3404,11 @@
           <rect x="-10" y="8" width="12" height="5" rx="1" fill="#fef3c7" stroke="#78350f" stroke-width="0.8"/>
         `;
       } else if (bId === "house") {
-        // ① マイホーム専用デザイン：切妻三角屋根＋ウッドテラス＋2階バルコニー＋大邸宅翼棟
         const h2 = lv >= 3 ? -12 : 0;
         if (lv >= 3) {
           art += `<polygon points="-28,6 0,16 28,6 0,22" fill="#64748b" stroke="#1e293b" stroke-width="1"/>`;
         }
         if (lv >= 6) {
-          // 左右の別館テラス棟
           art += `
             <polygon points="-38,-4 -24,1 -24,13 -38,8" fill="${wMain}" stroke="#1e293b" stroke-width="1"/>
             <polygon points="-41,-4 -31,-13 -21,1" fill="${rMain}" stroke="#1e293b" stroke-width="1"/>
@@ -2955,7 +3416,6 @@
             <polygon points="21,1 31,-13 41,-4" fill="${rSide}" stroke="#1e293b" stroke-width="1"/>
           `;
         }
-        // 本体壁面
         art += `
           <polygon points="-23,${-10+h2} 0,${-1+h2} 0,13 -23,4" fill="${wMain}" stroke="#1e293b" stroke-width="1.2"/>
           <polygon points="0,${-1+h2} 23,${-10+h2} 23,4 0,13" fill="${wSide}" stroke="#1e293b" stroke-width="1.2"/>
@@ -2964,11 +3424,10 @@
         `;
         if (lv >= 3) {
           art += `
-            <polygon points="-14,${-12} -8,${-9.5} -8,${-4.5} -14,${-7}" fill="#fef08a" stroke="#090d16" stroke-width="0.7"/>
-            <polygon points="8,${-9.5} 14,${-12} 14,${-7} 8,${-4.5}" fill="#fef08a" stroke="#090d16" stroke-width="0.7"/>
+            <polygon points="-14,-12 -8,-9.5 -8,-4.5 -14,-7" fill="#fef08a" stroke="#090d16" stroke-width="0.7"/>
+            <polygon points="8,-9.5 14,-12 14,-7 8,-4.5" fill="#fef08a" stroke="#090d16" stroke-width="0.7"/>
           `;
         }
-        // 切妻三角屋根＆煙突
         art += `
           <rect x="9" y="${-30+h2}" width="5" height="10" fill="#7c2d12" stroke="#090d16" stroke-width="0.9"/>
           <polygon points="0,${-28+h2} -27,${-10+h2} 0,${0+h2}" fill="${rMain}" stroke="#1e293b" stroke-width="1.2"/>
@@ -2978,18 +3437,14 @@
           art += `<line x1="0" y1="${-28+h2}" x2="0" y2="${-39+h2}" stroke="#fbbf24" stroke-width="1.5"/><polygon points="0,${-39+h2} 10,${-35+h2} 0,${-31+h2}" fill="#ec4899"/>`;
         }
       } else if (bId === "forge") {
-        // ② クラフト鍛冶工房専用デザイン：赤レンガ工場＋大型溶鉱炉の炎＋2本の煙突＋屋根上アンビル(金床)
         const h2 = lv >= 3 ? -10 : 0;
         art += `
           <polygon points="-25,${-10+h2} 0,${-1+h2} 0,13 -25,4" fill="#44403c" stroke="#1c1917" stroke-width="1.2"/>
           <polygon points="0,${-1+h2} 25,${-10+h2} 25,4 0,13" fill="#292524" stroke="#1c1917" stroke-width="1.2"/>
-          <!-- 溶鉱炉の燃える開口部 -->
           <path d="M-17,8 L-17,0 Q-12,-4 -7,2 L-7,11 Z" fill="#ea580c" stroke="#fbbf24" stroke-width="1"/>
           <ellipse cx="-12" cy="5" rx="3" ry="3.5" fill="#fef08a"/>
-          <!-- 鍛冶の歯車装飾 -->
           <circle cx="12" cy="${2+h2}" r="5.5" fill="#94a3b8" stroke="#090d16" stroke-width="1"/>
           <circle cx="12" cy="${2+h2}" r="2" fill="#292524"/>
-          <!-- 片流れ工業屋根＆大煙突 -->
           <polygon points="-27,${-10+h2} 0,${-22+h2} 27,${-10+h2} 0,${-1+h2}" fill="#7f1d1d" stroke="#1c1917" stroke-width="1.2"/>
           <rect x="8" y="${-34+h2}" width="7" height="16" fill="#57534e" stroke="#090d16" stroke-width="1"/>
           <circle cx="11.5" cy="${-38+h2}" r="3.5" fill="rgba(248,250,252,0.7)"/>
@@ -2998,49 +3453,37 @@
           art += `<rect x="-15" y="${-31+h2}" width="6" height="13" fill="#57534e" stroke="#090d16" stroke-width="1"/><circle cx="-12" cy="${-35+h2}" r="3" fill="rgba(248,250,252,0.6)"/>`;
         }
         if (lv >= 7) {
-          // 巨大金床モニュメント
           art += `<polygon points="-6,${-22+h2} 6,${-22+h2} 4,${-17+h2} -4,${-17+h2}" fill="#fbbf24" stroke="#090d16" stroke-width="1"/>`;
         }
       } else if (bId === "gym") {
-        // ③ トレーニングジム専用デザイン：石造り闘技場コロッセオ＋城壁凸凹＋巨大バーベルモニュメント＋聖火台
         const h2 = lv >= 3 ? -9 : 0;
         art += `
-          <!-- 闘技場ストーンウォール -->
           <polygon points="-26,${-8+h2} 0,${1+h2} 0,13 -26,4" fill="#64748b" stroke="#0f172a" stroke-width="1.2"/>
           <polygon points="0,${1+h2} 26,${-8+h2} 26,4 0,13" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
-          <!-- 闘技場アリーナ内部 -->
           <polygon points="0,${-16+h2} 24,${-8+h2} 0,${1+h2} -24,${-8+h2}" fill="#15803d" stroke="#0f172a" stroke-width="1"/>
-          <!-- 城壁の凹凸（胸壁） -->
           <rect x="-24" y="${-13+h2}" width="5" height="5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
           <rect x="-12" y="${-9+h2}" width="5" height="5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
           <rect x="7" y="${-9+h2}" width="5" height="5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
           <rect x="19" y="${-13+h2}" width="5" height="5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
-          <!-- 屋上の巨大バーベルモニュメント -->
           <line x1="-18" y1="${-21+h2}" x2="18" y2="${-21+h2}" stroke="#f8fafc" stroke-width="2.5"/>
           <rect x="-21" y="${-26+h2}" width="4" height="10" rx="1" fill="#10b981" stroke="#090d16" stroke-width="0.9"/>
           <rect x="17" y="${-26+h2}" width="4" height="10" rx="1" fill="#10b981" stroke="#090d16" stroke-width="0.9"/>
         `;
         if (lv >= 5) {
-          // 左右の聖火かがり火
           art += `<circle cx="-24" cy="${-16+h2}" r="3.5" fill="#f97316"/><circle cx="24" cy="${-16+h2}" r="3.5" fill="#f97316"/>`;
         }
       } else if (bId === "vault") {
-        // ④ 黄金の金庫専用デザイン：重厚な丸型金庫扉＋黄金ドーム屋根＋コイン山＋王冠フィニアル
         const h2 = lv >= 3 ? -10 : 0;
         art += `
-          <!-- 重厚な金庫ブロック本体 -->
           <polygon points="-24,${-9+h2} 0,${0+h2} 0,13 -24,4" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
           <polygon points="0,${0+h2} 24,${-9+h2} 24,4 0,13" fill="#b45309" stroke="#451a03" stroke-width="1.2"/>
-          <!-- 正面丸型金庫バンカー扉 -->
           <ellipse cx="-11" cy="${4+h2*0.4}" rx="7" ry="6" fill="#334155" stroke="#fef08a" stroke-width="1.4"/>
           <circle cx="-11" cy="${4+h2*0.4}" r="2.5" fill="#fbbf24"/>
-          <!-- 黄金ドーム屋根 -->
           <path d="M-24,${-9+h2} Q0,${-34+h2} 24,${-9+h2} L0,${0+h2} Z" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>
           <circle cx="0" cy="${-24+h2}" r="4.5" fill="#fef08a" stroke="#78350f" stroke-width="1"/>
           <text x="0" y="${-21.5+h2}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#78350f">¥</text>
         `;
         if (lv >= 5) {
-          // 金貨の山デコレーション
           art += `<ellipse cx="14" cy="9" rx="7" ry="3.5" fill="#fde047" stroke="#92400e" stroke-width="0.9"/>`;
         }
       }
@@ -3058,10 +3501,10 @@
       }
 
       return `
-        <g transform="translate(${cx}, ${cy}) scale(${scale})">
+        <g class="town-building-clickable" data-building-id="${bId}" transform="translate(${cx}, ${cy}) scale(${scale})" style="cursor:pointer;">
           ${art}
-          <rect x="-29" y="16" width="58" height="13" rx="6" fill="rgba(9,13,22,0.92)" stroke="#fbbf24" stroke-width="0.9"/>
-          <text x="0" y="25" text-anchor="middle" font-size="7.2" font-weight="900" fill="#fff">${def.shortLabel} Lv.${lv}</text>
+          <rect x="-31" y="16" width="62" height="13" rx="6" fill="rgba(9,13,22,0.92)" stroke="#fbbf24" stroke-width="0.9"/>
+          <text x="0" y="25" text-anchor="middle" font-size="7.0" font-weight="900" fill="#fff">${def.shortLabel} Lv.${lv}</text>
         </g>
       `;
     }
@@ -3112,9 +3555,7 @@
 
         <!-- 4. 北へ伸びる立体パース石畳街道＆総合Lvゲートアーチ -->
         <polygon points="184,158 216,158 208,104 192,104" fill="#d6d3d1" stroke="#78716c" stroke-width="1"/>
-        <!-- 奥施設への垂直枝道 -->
         <rect x="115" y="122" width="170" height="10" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="0.9"/>
-        <!-- 手前施設への水平枝道 -->
         <rect x="65" y="166" width="270" height="13" rx="4" fill="#d6d3d1" stroke="#78716c" stroke-width="1"/>
 
         <!-- 総合Lv開拓アーチゲート -->
@@ -3147,17 +3588,24 @@
         <g transform="translate(168, 144) scale(1.75)" class="hero-pixel-group">
           ${renderHeroGraphicSimple(appData.level)}
         </g>
-        <g transform="translate(204, 134)">
-          ${renderMonsterSvg(buddy, 44, buddyLv)}
+        <g transform="translate(205, 138)">
+          ${renderMonsterSvg(buddy, 40, buddyLv)}
         </g>
       </svg>
     `;
   }
 
-  // 拠点画面上のデコレーション直接ドラッグ＆タップ選択イベント
+  // 拠点画面上のデコレーション直接ドラッグ＆施設タップ起動イベント
   function bindTownSvgDragEvents() {
     const svg = document.getElementById("townMainSvg");
     if (!svg) return;
+
+    svg.querySelectorAll(".town-building-clickable").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openFacilityModal(el.dataset.buildingId);
+      });
+    });
 
     function clientToSvgCoords(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
@@ -3198,8 +3646,9 @@
   }
 
   function renderHeroGraphicSimple(lv) {
-    const coord = appData.heroCoord || { color: "red", gears: [] };
+    const coord = appData.heroCoord || { outfit: "adventurer", color: "red", gears: [] };
     const colorDef = COORD_COLORS.find(c => c.id === coord.color) || COORD_COLORS[0];
+    const outfit = coord.outfit || "adventurer";
     const gears = Array.isArray(coord.gears) ? coord.gears : [];
     const hasGear = (gId) => gears.includes(gId);
 
@@ -3251,11 +3700,34 @@
         let col = null;
         if (ch === "K") col = "#090d16";
         else if (ch === "S") col = "#e9c48b";
-        else if (ch === "R") col = y >= 10 ? colorDef.shirt : colorDef.cap;
+        else if (ch === "R") {
+          if (y >= 10) {
+            if (outfit === "knight") col = "#cbd5e1";
+            else if (outfit === "ninja") col = "#1e293b";
+            else if (outfit === "mage") col = "#4c1d95";
+            else if (outfit === "fighter") col = "#f8fafc";
+            else if (outfit === "suit") col = "#0f172a";
+            else col = colorDef.shirt;
+          } else {
+            col = colorDef.cap;
+          }
+        }
         if (col) {
           rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
         }
       }
+    }
+
+    if (outfit === "knight") {
+      rects += `<rect x="3" y="10" width="2" height="2" fill="#fbbf24"/><rect x="11" y="10" width="2" height="2" fill="#fbbf24"/>`;
+    } else if (outfit === "ninja") {
+      rects += `<rect x="4" y="7" width="8" height="2" fill="#0f172a"/><polygon points="2,4 0,2 2,6" fill="#ef4444"/>`;
+    } else if (outfit === "mage") {
+      rects += `<polygon points="8,-3 3,2 13,2" fill="#6d28d9"/><rect x="6" y="12" width="4" height="1" fill="#fbbf24"/>`;
+    } else if (outfit === "fighter") {
+      rects += `<rect x="5" y="12" width="6" height="1" fill="#090d16"/><rect x="3" y="3" width="10" height="1" fill="#ef4444"/>`;
+    } else if (outfit === "suit") {
+      rects += `<rect x="7" y="10" width="2" height="3" fill="#ef4444"/><rect x="6" y="10" width="1" height="2" fill="#fff"/><rect x="9" y="10" width="1" height="2" fill="#fff"/>`;
     }
 
     if (hasGear("sword")) {
@@ -3298,48 +3770,75 @@
   }
 
   function getHeroTitle(lv) {
-    if (lv < 2) return "見習い冒険者";
-    if (lv < 4) return "駆け出しトレーナー";
-    if (lv < 6) return "ベテラン開拓者";
-    if (lv < 8) return "エリートバトラー";
-    if (lv < 10) return "マスター開拓王";
-    return "伝説のチャンピオン";
+    if (lv < 5) return "見習い冒険者";
+    if (lv < 10) return "駆け出しトレーナー";
+    if (lv < 18) return "ベテラン開拓者";
+    if (lv < 26) return "騎士団長";
+    if (lv < 35) return "英雄マスター";
+    if (lv < 45) return "覇王開拓王";
+    return "伝説の神話勇者";
   }
 
   function isQuestForToday(q) {
     const now = new Date();
-    if (q.scheduleType === "daily" || q.scheduleType === "spot" || !q.scheduleType) return true;
+    const todayStr = getLocalDateStr(now);
+    if (q.completed && q.completedDate === todayStr) return false;
+    if (q.scheduleType === "daily" || q.scheduleType === "spot" || q.scheduleType === "deadline" || !q.scheduleType) return true;
     if (q.scheduleType === "weekly") return Array.isArray(q.days) && q.days.includes(now.getDay());
     if (q.scheduleType === "monthlyDay") return Number(q.dayOfMonth) === now.getDate();
     return true;
   }
 
   function renderAll() {
+    const todayKey = getLocalDateStr(new Date());
+    (appData.quests || []).forEach(q => {
+      if (q.completed && q.completedDate && q.completedDate !== todayKey) {
+        q.completed = false;
+        q.completedDate = "";
+      }
+    });
+
     document.getElementById("townStageContainer").innerHTML = renderTownStage();
     bindTownSvgDragEvents();
-    document.getElementById("heroLevelPill").textContent = `Lv.${appData.level} ${getHeroTitle(appData.level)}`;
+    document.getElementById("heroLevelPill").textContent = `Lv.${appData.level} ${appData.heroName || "開拓者"}（${getHeroTitle(appData.level)}）✏️`;
     document.getElementById("streakPill").textContent = `🔥 ${appData.streak}日連続 📅`;
 
-    const reqExp = appData.level * 100;
-    const expPct = Math.min(100, Math.round((appData.exp / reqExp) * 100));
-    document.getElementById("expHudText").textContent = `${appData.exp} / ${reqExp} EXP (あと ${Math.max(0, reqExp - appData.exp)})`;
+    const reqExp = getHeroRequiredExp(appData.level);
+    const expPct = appData.level >= 50 ? 100 : Math.min(100, Math.round((appData.exp / reqExp) * 100));
+    document.getElementById("expHudText").textContent = appData.level >= 50 ? "MAX Lv.50 到達！" : `${appData.exp} / ${reqExp} EXP (あと ${Math.max(0, reqExp - appData.exp)})`;
     document.getElementById("heroExpBarFill").style.width = `${expPct}%`;
 
     const buddy = MONSTER_DEX.find(m => m.id === appData.buddyId) || MONSTER_DEX[0];
     const buddyLv = getBuddyLevel(buddy.id);
     const buddyStage = getBuddyEvolutionStage(buddyLv);
+    const buddyDisp = getMonsterDisplayName(buddy.id);
+    const buddyAttr = ATTR_DEFS[buddy.attr] || ATTR_DEFS.fire;
     const buddyEl = document.getElementById("buddyStatusText");
-    const fullBuddyStr = `相棒：${buddy.name} (Lv.${buddyLv} / 第${buddyStage}形態)`;
+    const fullBuddyStr = `相棒：${buddyDisp} [${buddyAttr.label}] (Lv.${buddyLv} / 第${buddyStage}形態)`;
     buddyEl.textContent = fullBuddyStr;
-    if (fullBuddyStr.length >= 26) buddyEl.style.fontSize = "0.61rem";
-    else if (fullBuddyStr.length >= 22) buddyEl.style.fontSize = "0.66rem";
+    if (fullBuddyStr.length >= 28) buddyEl.style.fontSize = "0.60rem";
+    else if (fullBuddyStr.length >= 23) buddyEl.style.fontSize = "0.65rem";
     else buddyEl.style.fontSize = "0.72rem";
 
     document.getElementById("seasonBadgeText").textContent = getSeasonTheme().label;
     document.getElementById("pumpBuffBadge").style.display = isCaloriePumpUpActive() ? "inline-block" : "none";
 
-    // ③ デイリーログイン宝箱の状態更新（受取済みなら画面から消す）
-    const todayKey = getLocalDateStr(new Date());
+    // デイリー初回3タスクボーナス残数表示
+    const first3Used = appData.dailyFirst3Date === todayKey ? (appData.dailyFirst3Done || 0) : 0;
+    const first3Rem = Math.max(0, 3 - first3Used);
+    const f3Banner = document.getElementById("dailyFirst3Banner");
+    if (f3Banner) {
+      f3Banner.style.display = first3Rem > 0 ? "block" : "none";
+      document.getElementById("dailyFirst3Left").textContent = first3Rem;
+    }
+
+    // アリーナ残り回数表示
+    const arenaUsed = appData.arenaDate === todayKey ? (appData.arenaBattlesToday || 0) : 0;
+    const arenaRem = Math.max(0, 3 - arenaUsed);
+    const arenaEl = document.getElementById("arenaTicketsText");
+    if (arenaEl) arenaEl.textContent = `本日残り挑戦：${arenaRem} / 3回`;
+
+    // デイリーログイン宝箱の状態更新（受取済みなら画面から消す）
     const chestClaimed = appData.dailyChestClaimedDate === todayKey;
     const chestBar = document.getElementById("dailyChestBar");
     if (chestClaimed) {
@@ -3349,36 +3848,37 @@
       const chestRank = appData.streak >= 14 ? "虹箱" : (appData.streak >= 7 ? "金箱" : (appData.streak >= 3 ? "銀箱" : "木箱"));
       document.getElementById("dailyChestTitle").textContent = `🎁 本日のログイン宝箱（${chestRank}）`;
       document.getElementById("dailyChestSub").textContent = `連続${appData.streak}日目ボーナス！タップで報酬獲得`;
-      const chestBtn = document.getElementById("btnOpenDailyChest");
-      chestBtn.disabled = false;
-      chestBtn.textContent = "開封する";
-      chestBtn.style.opacity = "1";
     }
 
-    // ② 週間レイドボス状態更新
+    // 週間レイドボス状態更新（討伐報酬受取後はその週は画面から消す）
     ensureWeeklyRaidState();
-    const boss = WEEKLY_BOSSES[appData.raidBossIndex % WEEKLY_BOSSES.length];
-    const remHp = Math.max(0, boss.maxHp - (appData.raidDamage || 0));
-    const hpPct = Math.round((remHp / boss.maxHp) * 100);
-    document.getElementById("raidBossName").textContent = `👹 週間レイド：${boss.name}`;
-    document.getElementById("raidHpText").textContent = `${remHp} / ${boss.maxHp} HP`;
-    document.getElementById("raidHpBar").style.width = `${hpPct}%`;
-    const claimRaidBtn = document.getElementById("btnClaimRaidReward");
-    if (remHp === 0 && !appData.raidClaimed) {
-      document.getElementById("raidStatusDesc").textContent = "🎉 討伐完了！報酬を受け取れます！";
-      claimRaidBtn.style.display = "inline-block";
-    } else if (remHp === 0 && appData.raidClaimed) {
-      document.getElementById("raidStatusDesc").textContent = "✅ 今週のレイド討伐報酬は受取済みです";
-      claimRaidBtn.style.display = "none";
+    const raidCard = document.getElementById("weeklyRaidCard");
+    if (appData.raidClaimed) {
+      raidCard.style.display = "none";
     } else {
-      document.getElementById("raidStatusDesc").textContent = "任務完了や食事記録でボスにダメージ！討伐で召喚石+300";
-      claimRaidBtn.style.display = "none";
+      raidCard.style.display = "block";
+      const boss = WEEKLY_BOSSES[appData.raidBossIndex % WEEKLY_BOSSES.length];
+      const remHp = Math.max(0, boss.maxHp - (appData.raidDamage || 0));
+      const hpPct = Math.round((remHp / boss.maxHp) * 100);
+      document.getElementById("raidBossName").textContent = `👹 週間レイド：${boss.name}`;
+      document.getElementById("raidHpText").textContent = `${remHp} / ${boss.maxHp} HP`;
+      document.getElementById("raidHpBar").style.width = `${hpPct}%`;
+      const claimRaidBtn = document.getElementById("btnClaimRaidReward");
+      if (remHp === 0) {
+        document.getElementById("raidStatusDesc").textContent = "🎉 討伐完了！報酬を受け取れます！";
+        claimRaidBtn.style.display = "inline-block";
+      } else {
+        document.getElementById("raidStatusDesc").textContent = "任務完了や食事記録でボスにダメージ！討伐で召喚石+300";
+        claimRaidBtn.style.display = "none";
+      }
     }
 
     document.getElementById("matWood").textContent = appData.wood.toLocaleString();
     document.getElementById("matIron").textContent = appData.iron.toLocaleString();
     document.getElementById("matDiamond").textContent = appData.diamond.toLocaleString();
     document.getElementById("matCrystal").textContent = appData.crystal.toLocaleString();
+    const ticketEl = document.getElementById("speedTicketCountText");
+    if (ticketEl) ticketEl.textContent = appData.speedTickets || 0;
 
     document.getElementById("comebackBanner").style.display = appData.comebackBoost ? "flex" : "none";
     const seasonSel = document.getElementById("seasonOverrideSelect");
@@ -3439,15 +3939,26 @@
     document.getElementById("todayQuestHeader").textContent = `⚔️ 今日のクエスト (${now.getMonth() + 1}/${now.getDate()} ${WEEKDAY_NAMES[now.getDay()]})`;
     const qList = document.getElementById("todayQuestList");
     qList.innerHTML = "";
-    appData.quests.filter(isQuestForToday).forEach(q => {
+    const todayQuests = appData.quests.filter(isQuestForToday);
+    if (todayQuests.length === 0) {
+      qList.innerHTML = `<div style="background:#111827; border:1px dashed #334155; border-radius:10px; padding:12px; text-align:center; color:#6ee7b7; font-size:0.78rem; font-weight:bold;">🎉 本日の予定クエストはすべて達成しました！</div>`;
+    }
+    todayQuests.forEach(q => {
       const isBoost = appData.boostedQuestId === q.id;
+      let deadlineBadge = "";
+      if (q.scheduleType === "deadline" && q.deadlineDate) {
+        const diffDays = Math.ceil((new Date(q.deadlineDate) - new Date(todayKey)) / 86400000);
+        const dCol = diffDays < 0 ? "#ef4444" : (diffDays === 0 ? "#f59e0b" : "#38bdf8");
+        const dTxt = diffDays < 0 ? `期限超過(${q.deadlineDate.slice(5)})` : (diffDays === 0 ? "⚠️本日期限!" : `📅あと${diffDays}日(${q.deadlineDate.slice(5)})`);
+        deadlineBadge = `<span style="background:${dCol}; color:#000; font-size:0.62rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-left:4px;">${dTxt}</span>`;
+      }
       const div = document.createElement("div");
-      div.className = `quest-item ${q.completed ? "completed" : ""} ${isBoost ? "boosted" : ""}`;
+      div.className = `quest-item ${isBoost ? "boosted" : ""}`;
       div.innerHTML = `
         <div class="quest-left">
           <div class="check-circle">✓</div>
           <div>
-            <div class="quest-name">${isBoost ? "🔥【報酬2倍】" : ""}${escapeHtml(q.name)}</div>
+            <div class="quest-name">${isBoost ? "🔥【報酬2倍】" : ""}${escapeHtml(q.name)}${deadlineBadge}</div>
             <div class="quest-meta">+${q.exp}EXP / +${q.time || 10}分 / +${q.money || 200}円</div>
           </div>
         </div>
@@ -3488,14 +3999,14 @@
         statusHtml = `<div class="craft-cost" style="color:#6ee7b7; font-weight:bold;">✨ 建築完了！タップでLv.${curLv + 1}に進化</div>`;
       } else if (isBuilding) {
         const remSec = Math.max(1, Math.ceil((endTime - Date.now()) / 1000));
-        btnText = "建築中";
+        btnText = (appData.speedTickets || 0) > 0 ? "⏳30分短縮" : "建築中";
         btnDisabled = false;
         btnStyle = "background:#334155; color:#fde047;";
-        statusHtml = `<div class="craft-cost" style="color:#fde047;">⏳ 完成まで残り：<strong>${formatDuration(remSec)}</strong>（任務で30分短縮）</div>`;
+        statusHtml = `<div class="craft-cost" style="color:#fde047;">⏳ 完成まで残り：<strong>${formatDuration(remSec)}</strong>（任務で5分短縮）</div>`;
       } else if (isMax) {
         statusHtml = `<div class="craft-cost">最大レベル到達！</div>`;
       } else {
-        const nextDur = BUILD_DURATION_SEC[curLv + 1] || 900;
+        const nextDur = getBuildDurationSec(curLv + 1);
         statusHtml = `<div class="craft-cost">必要：🪵${cW} 🪨${cI} ${cD > 0 ? `💎${cD}` : ""} ／ 建築時間：${formatDuration(nextDur)}</div>`;
       }
 
@@ -3507,11 +4018,24 @@
           <div class="craft-effect">効果：${b.effect}</div>
           ${statusHtml}
         </div>
-        <button type="button" class="craft-btn" style="${btnStyle}" ${btnDisabled ? "disabled" : ""}>
-          ${btnText}
-        </button>
+        <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+          <button type="button" class="craft-btn main-craft-btn" style="${btnStyle}" ${btnDisabled ? "disabled" : ""}>
+            ${btnText}
+          </button>
+          <button type="button" class="open-fac-btn" style="background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#bae6fd; border-radius:7px; padding:4px 8px; font-size:0.66rem; font-weight:800; cursor:pointer;">施設を開く</button>
+        </div>
       `;
-      card.querySelector("button").addEventListener("click", () => upgradeBuilding(b.id));
+      card.querySelector(".main-craft-btn").addEventListener("click", () => {
+        if (isBuilding && !isDone && (appData.speedTickets || 0) > 0) {
+          appData.speedTickets--;
+          appData.buildingTimers[b.id] = Math.max(Date.now(), appData.buildingTimers[b.id] - 1800 * 1000);
+          saveData(); renderAll();
+          showToast("⏳ 時短チケット使用！建築時間を30分短縮しました！");
+          return;
+        }
+        upgradeBuilding(b.id);
+      });
+      card.querySelector(".open-fac-btn").addEventListener("click", () => openFacilityModal(b.id));
       craftList.appendChild(card);
     });
     document.getElementById("townProsperityText").textContent = `拠点総合Lv.${totalLv}`;
@@ -3520,11 +4044,13 @@
     renderTrophySection();
 
     const unlockedSet = new Set(appData.unlockedIds || [1]);
+    const shinySet = new Set(appData.shinyUnlockedIds || []);
     document.getElementById("dexCountText").textContent = `${unlockedSet.size} / 100`;
     const dexGrid = document.getElementById("dexGrid");
     dexGrid.innerHTML = "";
     MONSTER_DEX.filter(m => {
       if (currentDexFilter === "UNLOCKED") return unlockedSet.has(m.id);
+      if (currentDexFilter === "SHINY") return shinySet.has(m.id);
       if (["SSR", "SR", "R", "N"].includes(currentDexFilter)) return m.rarity === currentDexFilter;
       return true;
     }).forEach(m => {
@@ -3532,18 +4058,25 @@
       const isBuddy = appData.buddyId === m.id;
       const mLv = getBuddyLevel(m.id);
       const mStage = getBuddyEvolutionStage(mLv);
+      const attrObj = ATTR_DEFS[m.attr] || ATTR_DEFS.fire;
       const badgeColor = m.rarity === "SSR" ? "#ec4899" : (m.rarity === "SR" ? "#f59e0b" : (m.rarity === "R" ? "#0284c7" : "#334155"));
       const card = document.createElement("div");
       card.className = `dex-card ${unlocked ? `unlocked rarity-${m.rarity}` : "locked"} ${isBuddy ? "buddy-selected" : ""}`;
-      card.addEventListener("click", () => selectBuddy(m.id));
+      card.addEventListener("click", () => {
+        if (!unlocked) {
+          showToast("まだ発見していない幻獣です！召喚で手に入れよう");
+          return;
+        }
+        openBuddyDetailModal(m.id);
+      });
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.58rem; color:#64748b; font-weight:bold;">No.${m.num}</span>
+          <span class="attr-badge ${attrObj.cls}">${attrObj.label}</span>
           <span class="dex-rarity" style="background:${badgeColor}; color:#fff;">${m.rarity}</span>
         </div>
         <div class="dex-art">${renderMonsterSvg(m, 52, unlocked ? mLv : 1)}</div>
-        <div class="dex-name">${unlocked ? m.name : "？？？"}</div>
-        <div class="dex-stage-badge">${unlocked ? `Lv.${mLv} (第${mStage}形態)` : "未発見"}</div>
+        <div class="dex-name">${unlocked ? getMonsterDisplayName(m.id) : "？？？"}</div>
+        <div class="dex-stage-badge">${unlocked ? `Lv.${mLv} (${m.perkLabel}+${mStage>=3?m.perkVal[1]:(mStage>=2?m.perkVal[0]:0)})` : "未発見"}</div>
       `;
       dexGrid.appendChild(card);
     });
@@ -3551,62 +4084,181 @@
     renderCalorieSection();
     renderBodyMetricsChart();
     renderCalendar();
+    renderDoingMoreSections();
   }
 
-  function renderTrophySection() {
-    const grid = document.getElementById("trophyGrid");
-    if (!grid) return;
-    grid.innerHTML = "";
-    const claimed = appData.claimedTrophies || [];
-    document.getElementById("trophyProgressText").textContent = `${claimed.length} / ${TROPHIES_DEF.length}`;
-    TROPHIES_DEF.forEach(tr => {
-      const done = claimed.includes(tr.id);
-      const div = document.createElement("div");
-      div.className = `trophy-item ${done ? "unlocked" : ""}`;
-      div.innerHTML = `
-        <div style="font-size:0.75rem; font-weight:900; color:${done ? "#fde047" : "#94a3b8"};">${done ? "✅ " : "🔒 "}${tr.name}</div>
-        <div style="font-size:0.64rem; color:#cbd5e1; margin:2px 0;">${tr.desc}</div>
-        <div style="font-size:0.62rem; color:#6ee7b7;">報酬：🔮 +${tr.rewardCrystal}</div>
-      `;
-      grid.appendChild(div);
-    });
-  }
-
+  let selectedBodyPointIdx = null;
   function renderBodyMetricsChart() {
     const box = document.getElementById("bodyChartSvgBox");
     const labelEl = document.getElementById("latestBodyStatText");
+    const detailBanner = document.getElementById("bodyPointDetailBanner");
     if (!box || !labelEl) return;
-    const list = appData.bodyMetrics || [];
-    if (list.length === 0) {
+
+    const range = appData.bodyChartRange || "week";
+    document.querySelectorAll("#bodyRangeTabs .period-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.range === range);
+    });
+    const customRow = document.getElementById("bodyCustomRangeRow");
+    if (customRow) customRow.style.display = range === "custom" ? "grid" : "none";
+
+    const allList = (appData.bodyMetrics || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (allList.length === 0) {
       labelEl.textContent = "未記録";
       box.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.72rem; padding:14px;">体重・体脂肪率を記録すると推移グラフが表示されます</div>`;
       return;
     }
-    const latest = list[list.length - 1];
-    labelEl.textContent = `最新(${latest.date.slice(5)}): ${latest.weight}kg${latest.fat ? ` / ${latest.fat}%` : ""}`;
+    const latest = allList[allList.length - 1];
+    labelEl.textContent = `最新(${latest.date.slice(5)}): ${latest.weight}kg${latest.fat !== null ? ` / ${latest.fat}%` : ""}`;
 
-    const recent = list.slice(-10);
-    if (recent.length === 1) {
-      box.innerHTML = `<div style="text-align:center; color:#e9d5ff; font-size:0.76rem; padding:12px;">${recent[0].date}：${recent[0].weight}kg（2日以上記録すると折れ線グラフ表示）</div>`;
+    const now = new Date();
+    const filtered = allList.filter(item => {
+      const d = new Date(item.date);
+      const diffDays = Math.floor((now - d) / 86400000);
+      if (range === "week") return diffDays >= 0 && diffDays <= 7;
+      if (range === "month") return diffDays >= 0 && diffDays <= 31;
+      if (range === "year") return diffDays >= 0 && diffDays <= 365;
+      if (range === "custom") {
+        const s = document.getElementById("bodyStartDate").value;
+        const e = document.getElementById("bodyEndDate").value;
+        if (s && item.date < s) return false;
+        if (e && item.date > e) return false;
+        return true;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      box.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.72rem; padding:12px;">選択期間内の計測データがありません</div>`;
       return;
     }
-    const weights = recent.map(x => x.weight);
+
+    const weights = filtered.map(x => x.weight);
     const minW = Math.min(...weights) - 1;
     const maxW = Math.max(...weights) + 1;
-    const w = 320, h = 74;
-    const pts = recent.map((item, i) => {
-      const x = 18 + (i / (recent.length - 1)) * (w - 36);
-      const y = h - 16 - ((item.weight - minW) / Math.max(0.1, maxW - minW)) * (h - 30);
-      return `${x},${y}`;
-    }).join(" ");
+    const w = 320, h = 84;
+    const coords = filtered.map((item, i) => {
+      const x = filtered.length === 1 ? w / 2 : 20 + (i / (filtered.length - 1)) * (w - 40);
+      const y = h - 18 - ((item.weight - minW) / Math.max(0.1, maxW - minW)) * (h - 34);
+      return { x, y, item, idx: i };
+    });
 
-    const dots = recent.map((item, i) => {
-      const x = 18 + (i / (recent.length - 1)) * (w - 36);
-      const y = h - 16 - ((item.weight - minW) / Math.max(0.1, maxW - minW)) * (h - 30);
-      return `<circle cx="${x}" cy="${y}" r="3" fill="#f472b6"/><text x="${x}" y="${y - 5}" text-anchor="middle" font-size="7" fill="#fff">${item.weight}</text>`;
+    const pts = coords.map(c => `${c.x},${c.y}`).join(" ");
+    const dots = coords.map(c => {
+      const isSel = selectedBodyPointIdx === c.idx;
+      return `
+        <g class="body-chart-dot" data-idx="${c.idx}" style="cursor:pointer;">
+          <circle cx="${c.x}" cy="${c.y}" r="11" fill="transparent"/>
+          <circle cx="${c.x}" cy="${c.y}" r="${isSel ? 5.2 : 3.6}" fill="${isSel ? "#fde047" : "#f472b6"}" stroke="#090d16" stroke-width="1.2"/>
+          <text x="${c.x}" y="${c.y - 6}" text-anchor="middle" font-size="7" font-weight="bold" fill="${isSel ? "#fde047" : "#fff"}">${c.item.weight}</text>
+        </g>
+      `;
     }).join("");
 
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:74px; display:block;"><polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>${dots}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:84px; display:block;">${filtered.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>` : ""}${dots}</svg>`;
+
+    box.querySelectorAll(".body-chart-dot").forEach(el => {
+      el.addEventListener("click", () => {
+        const idx = Number(el.dataset.idx);
+        selectedBodyPointIdx = idx;
+        const rec = filtered[idx];
+        if (rec && detailBanner) {
+          detailBanner.innerHTML = `📅 <strong>${rec.date}</strong> ／ ⚖️ 体重：<strong>${rec.weight} kg</strong> ／ 🔥 体脂肪率：<strong>${rec.fat !== null ? rec.fat + "%" : "未計測"}</strong>`;
+        }
+        renderBodyMetricsChart();
+      });
+    });
+  }
+
+  function renderDoingMoreSections() {
+    const todayKey = getLocalDateStr(new Date());
+
+    // コンボバッジ表示（60分以内のみ有効）
+    const comboBadge = document.getElementById("comboStatusBadge");
+    if (comboBadge) {
+      const activeCombo = appData.lastComboTime && (Date.now() - appData.lastComboTime) <= 3600 * 1000 && (appData.comboCount || 0) >= 2;
+      if (activeCombo) {
+        const cMult = Math.min(2.0, 1 + (appData.comboCount - 1) * 0.1).toFixed(1);
+        comboBadge.style.display = "inline-block";
+        comboBadge.textContent = `🔥 ${appData.comboCount} COMBO (${cMult}x)`;
+      } else {
+        comboBadge.style.display = "none";
+      }
+    }
+
+    // 日替わり特別指令（バウンティ）
+    const bountyEl = document.getElementById("dailyBountyList");
+    if (bountyEl) {
+      if (appData.bountyDate !== todayKey) {
+        appData.bountyDate = todayKey;
+        appData.bountyTasksDone = 0;
+        appData.bountyClaimedIds = [];
+      }
+      const todayMeals = (appData.mealLogs && appData.mealLogs[todayKey]) || [];
+      const sumP = todayMeals.reduce((a, b) => a + (Number(b.p) || 0), 0);
+      const dayTarP = (appData.calorieTargets && appData.calorieTargets.day && appData.calorieTargets.day.p) || 160;
+      const waterDone = appData.waterDate === todayKey && (appData.waterMl || 0) >= 2000;
+
+      const bounties = [
+        { id: "b_task3", title: "⚔️ 今日中にタスク・報告を3回達成", done: (appData.bountyTasksDone || 0) >= 3, reward: "🔮+80 & 🍬アメS" },
+        { id: "b_prot", title: `🥩 タンパク質目標を達成 (${Math.round(sumP)}/${dayTarP}g)`, done: sumP >= dayTarP, reward: "🔮+100 & 💎+1" },
+        { id: "b_water", title: "💧 水分摂取 2,000ml 達成", done: waterDone, reward: "🔮+60 & ⏳時短券+1" }
+      ];
+
+      bountyEl.innerHTML = bounties.map(b => {
+        const claimed = (appData.bountyClaimedIds || []).includes(b.id);
+        return `
+          <div class="bounty-row ${b.done ? "done" : ""}">
+            <div>
+              <div style="font-weight:800; color:${b.done ? "#6ee7b7" : "#e2e8f0"};">${b.title}</div>
+              <div style="font-size:0.64rem; color:#fde047;">報酬：${b.reward}</div>
+            </div>
+            <button type="button" class="claim-bounty-btn" data-bid="${b.id}" style="background:${claimed ? "#334155" : (b.done ? "#10b981" : "#1e293b")}; color:${claimed ? "#94a3b8" : (b.done ? "#000" : "#64748b")}; border:none; border-radius:6px; padding:5px 8px; font-size:0.68rem; font-weight:900; cursor:pointer;" ${(!b.done || claimed) ? "disabled" : ""}>
+              ${claimed ? "受取済" : (b.done ? "受取" : "未達")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      bountyEl.querySelectorAll(".claim-bounty-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const bid = btn.dataset.bid;
+          if (!appData.bountyClaimedIds) appData.bountyClaimedIds = [];
+          if (appData.bountyClaimedIds.includes(bid)) return;
+          appData.bountyClaimedIds.push(bid);
+          if (bid === "b_task3") { appData.crystal += 80; appData.expCandies.S = (appData.expCandies.S || 0) + 1; }
+          if (bid === "b_prot") { appData.crystal += 100; appData.diamond += 1; }
+          if (bid === "b_water") { appData.crystal += 60; appData.speedTickets = (appData.speedTickets || 0) + 1; }
+          triggerJuice(true); saveData(); renderAll();
+          showToast("🗺️ 特別指令の報酬を獲得しました！");
+        });
+      });
+    }
+
+    // 行動熟練度（マスタリーLv）
+    const mGrid = document.getElementById("masteryGrid");
+    if (mGrid) {
+      const entries = Object.entries(appData.actionMastery || {});
+      if (entries.length === 0) {
+        mGrid.innerHTML = `<div style="grid-column:1/-1; font-size:0.7rem; color:#94a3b8; text-align:center;">タスクや事後報告を行うと行動ごとの熟練度Lvが成長します</div>`;
+      } else {
+        mGrid.innerHTML = entries.slice(0, 6).map(([k, cnt]) => {
+          const lv = Math.min(99, Math.floor(cnt / 3) + 1);
+          return `
+            <div style="background:#090d16; border:1px solid #334155; border-radius:8px; padding:6px 8px;">
+              <div style="font-size:0.72rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(k)}</div>
+              <div style="font-size:0.65rem; color:#6ee7b7; font-weight:bold;">熟練Lv.${lv} (累計${cnt}回 / +${(lv-1)*15}円)</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // 水分摂取バー
+    const curWater = appData.waterDate === todayKey ? (appData.waterMl || 0) : 0;
+    const wEl = document.getElementById("waterMlVal");
+    const wBar = document.getElementById("waterProgressBar");
+    if (wEl) wEl.textContent = curWater.toLocaleString();
+    if (wBar) wBar.style.width = `${Math.min(100, Math.round((curWater / 2000) * 100))}%`;
   }
 
   function renderCalorieSection() {
@@ -3668,20 +4320,43 @@
     const kcalPct = target.kcal > 0 ? Math.min(100, Math.round((sumKcal / target.kcal) * 100)) : 0;
     document.getElementById("kcalProgressBar").style.width = `${kcalPct}%`;
 
-    const updatePfcBar = (cur, tar, curId, tarId, pctId, barId) => {
-      const pct = tar > 0 ? Math.min(100, Math.round((cur / tar) * 100)) : 0;
-      document.getElementById(curId).textContent = Math.round(cur * 10) / 10;
-      document.getElementById(tarId).textContent = Number(tar).toLocaleString();
-      document.getElementById(pctId).textContent = `${pct}%`;
-      document.getElementById(barId).style.width = `${pct}%`;
-    };
-    updatePfcBar(sumP, target.p, "pCurVal", "pTarVal", "pPctText", "pBarFill");
-    updatePfcBar(sumF, target.f, "fCurVal", "fTarVal", "fPctText", "fBarFill");
-    updatePfcBar(sumC, target.c, "cCurVal", "cTarVal", "cPctText", "cBarFill");
+    // PFCバランス評価ランク（S/A/B/C）＆グルメ図鑑種類数
+    const pRatio = target.p > 0 ? sumP / target.p : 0;
+    const kRatio = target.kcal > 0 ? sumKcal / target.kcal : 0;
+    let rank = "Cランク";
+    if (sumKcal > 0 && kRatio >= 0.8 && kRatio <= 1.05 && pRatio >= 0.9) rank = "👑 Sランク（完璧）";
+    else if (sumKcal > 0 && kRatio <= 1.15 && pRatio >= 0.7) rank = "✨ Aランク（優秀）";
+    else if (sumKcal > 0) rank = "👍 Bランク（継続中）";
+    const rankEl = document.getElementById("pfcRankBadge");
+    if (rankEl) rankEl.textContent = rank;
+
+    const uniqueMeals = new Set();
+    Object.values(appData.mealLogs || {}).forEach(arr => arr.forEach(x => uniqueMeals.add(x.name)));
+    const gDexEl = document.getElementById("gourmetDexCountText");
+    if (gDexEl) gDexEl.textContent = uniqueMeals.size;
+
+    const pPct = target.p > 0 ? Math.min(100, Math.round((sumP / target.p) * 100)) : 0;
+    const fPct = target.f > 0 ? Math.min(100, Math.round((sumF / target.f) * 100)) : 0;
+    const cPct = target.c > 0 ? Math.min(100, Math.round((sumC / target.c) * 100)) : 0;
+
+    document.getElementById("pCurVal").textContent = Math.round(sumP * 10) / 10;
+    document.getElementById("pTarVal").textContent = target.p;
+    document.getElementById("pPctText").textContent = `${pPct}%`;
+    document.getElementById("pBarFill").style.width = `${pPct}%`;
+
+    document.getElementById("fCurVal").textContent = Math.round(sumF * 10) / 10;
+    document.getElementById("fTarVal").textContent = target.f;
+    document.getElementById("fPctText").textContent = `${fPct}%`;
+    document.getElementById("fBarFill").style.width = `${fPct}%`;
+
+    document.getElementById("cCurVal").textContent = Math.round(sumC * 10) / 10;
+    document.getElementById("cTarVal").textContent = target.c;
+    document.getElementById("cPctText").textContent = `${cPct}%`;
+    document.getElementById("cBarFill").style.width = `${cPct}%`;
 
     const presetGrid = document.getElementById("mealPresetGrid");
     presetGrid.innerHTML = "";
-    (appData.mealPresets || []).forEach(mp => {
+    (appData.mealPresets || DEFAULT_MEAL_PRESETS).forEach(mp => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "meal-preset-btn";
@@ -3734,7 +4409,7 @@
     const allMenus = getAllChainMenus();
     document.getElementById("chainDbCountText").textContent = allMenus.length.toLocaleString();
 
-    const chains = ["すべて", "マイ追加", "セブン", "ファミマ", "ローソン", "吉野家", "松屋", "すき家", "マクドナルド", "サイゼリヤ", "大戸屋", "やよい軒", "丸亀製麺", "スタバ", "回転寿司", "餃子の王将", "CoCo壱", "ケンタッキー", "モスバーガー", "ガスト", "一般外食・料理", "自炊食材", "飲み物・酒"];
+    const chains = ["すべて", "マイ追加", "セブン", "ファミマ", "ローソン", "吉野家", "松屋", "すき家", "マクドナルド", "サイゼリヤ", "大戸屋", "やよい軒", "丸亀製麺", "スタバ", "一般外食・料理", "自炊食材", "飲み物・酒"];
     const bar = document.getElementById("chainFilterBar");
     bar.innerHTML = "";
     chains.forEach(c => {
@@ -3908,7 +4583,6 @@
       decoGrid.appendChild(btn);
     });
 
-    // デコレーション自由配置コントローラー（十字キー微調整＆直接ドラッグ対応）
     const posPanel = document.getElementById("decoPosPanel");
     if (!posPanel) return;
     if (activeDecos.length === 0) {
@@ -4191,6 +4865,10 @@
     });
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     document.getElementById(`panel-${target}`).classList.add("active");
+    const sharedHeader = document.getElementById("sharedTownHeader");
+    if (sharedHeader) {
+      sharedHeader.style.display = (target === "quest" || target === "craft") ? "block" : "none";
+    }
     if (target === "goal") {
       const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
       document.getElementById("cfgTime1").value = cfg.timeBtns[0];
@@ -4476,7 +5154,7 @@
     showToast("🤖 Gemini APIキーを保存しました！");
   });
 
-  // ③ デイリーログイン宝箱イベント（受取後は画面から非表示）
+  // デイリーログイン宝箱イベント（受取後は画面から非表示）
   document.getElementById("btnOpenDailyChest").addEventListener("click", () => {
     const todayKey = getLocalDateStr(new Date());
     if (appData.dailyChestClaimedDate === todayKey) return;
@@ -4488,12 +5166,15 @@
     appData.wood += gWood;
     appData.iron += gIron;
     appData.crystal += gCrystal;
+    appData.speedTickets = (appData.speedTickets || 0) + 1;
+    if (!appData.expCandies) appData.expCandies = { S: 0, M: 0, L: 0 };
+    appData.expCandies.S = (appData.expCandies.S || 0) + 1;
     triggerJuice(true);
     saveData(); renderAll();
-    showToast(`🎁 宝箱開封！🪵+${gWood} 🪨+${gIron} 🔮+${gCrystal} 獲得！`);
+    showToast(`🎁 宝箱開封！🪵+${gWood} 🪨+${gIron} 🔮+${gCrystal} ⏳時短券+1 🍬アメS+1！`);
   });
 
-  // ② 週間レイド討伐報酬受取イベント
+  // 週間レイド討伐報酬受取イベント（受取後はその週は自動非表示）
   document.getElementById("btnClaimRaidReward").addEventListener("click", () => {
     ensureWeeklyRaidState();
     const boss = WEEKLY_BOSSES[appData.raidBossIndex % WEEKLY_BOSSES.length];
@@ -4501,13 +5182,16 @@
     appData.raidClaimed = true;
     appData.crystal += 300;
     appData.diamond += 2;
+    appData.speedTickets = (appData.speedTickets || 0) + 2;
+    if (!appData.expCandies) appData.expCandies = { S: 0, M: 0, L: 0 };
+    appData.expCandies.M = (appData.expCandies.M || 0) + 2;
     checkAndGrantTrophies();
     triggerJuice(true);
     saveData(); renderAll();
-    showToast("🎉 週間レイド討伐報酬！🔮召喚石+300 ＆ 💎ダイヤ+2！");
+    showToast("🎉 週間レイド討伐報酬！🔮召喚石+300 💎ダイヤ+2 ⏳時短券+2 🍬アメM+2！");
   });
 
-  // ⑤ 体重・体脂肪率記録イベント
+  // 体重・体脂肪率記録イベント
   document.getElementById("btnSaveBodyMetric").addEventListener("click", () => {
     const w = parseFloat(document.getElementById("inputBodyWeight").value);
     const f = parseFloat(document.getElementById("inputBodyFat").value);
@@ -4678,8 +5362,45 @@
 
   function renderCoordModal() {
     document.getElementById("coordPreviewSvg").innerHTML = renderHeroGraphicSimple(appData.level);
-    const coord = appData.heroCoord || { color: "red", gears: [] };
+    const coord = appData.heroCoord || { outfit: "adventurer", color: "red", gears: [] };
     const forgeLv = (appData.buildings && appData.buildings.forge) || 0;
+
+    // 服装（シルエット変化）
+    const outfitGrid = document.getElementById("coordOutfitGrid");
+    outfitGrid.innerHTML = "";
+    COORD_OUTFITS.forEach(o => {
+      const isForgeItem = o.forgeReqLv > 0;
+      const isCrafted = !isForgeItem || (appData.craftedOutfits || []).includes(o.id);
+      const canUnlock = isForgeItem ? (forgeLv >= o.forgeReqLv) : (appData.level >= o.reqLv);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `coord-item ${coord.outfit === o.id ? "active" : ""} ${canUnlock ? "" : "locked"}`;
+      if (!canUnlock) {
+        btn.textContent = `${o.name} (${isForgeItem ? `鍛冶Lv.${o.forgeReqLv}` : `Lv.${o.reqLv}`})`;
+      } else if (isForgeItem && !isCrafted) {
+        const costStr = `🪵${o.cost.wood} 🪨${o.cost.iron}${o.cost.diamond ? ` 💎${o.cost.diamond}` : ""}`;
+        btn.innerHTML = `<div>${o.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 開発: ${costStr}</div>`;
+        btn.addEventListener("click", () => {
+          if (appData.wood < o.cost.wood || appData.iron < o.cost.iron || appData.diamond < o.cost.diamond) {
+            showToast("素材が足りません！");
+            return;
+          }
+          appData.wood -= o.cost.wood; appData.iron -= o.cost.iron; appData.diamond -= o.cost.diamond;
+          if (!appData.craftedOutfits) appData.craftedOutfits = [];
+          appData.craftedOutfits.push(o.id);
+          appData.heroCoord.outfit = o.id;
+          triggerJuice(true); saveData(); renderCoordModal(); renderAll();
+          showToast(`🧥 新服装「${o.name}」を開発・着替えました！`);
+        });
+      } else {
+        btn.textContent = `${coord.outfit === o.id ? "✅ " : ""}${o.name}`;
+        btn.addEventListener("click", () => {
+          appData.heroCoord.outfit = o.id;
+          saveData(); renderCoordModal(); renderAll();
+        });
+      }
+      outfitGrid.appendChild(btn);
+    });
 
     const colorGrid = document.getElementById("coordColorGrid");
     colorGrid.innerHTML = "";
@@ -4722,6 +5443,7 @@
       colorGrid.appendChild(btn);
     });
 
+    // 部位スロット上限ルール（weapon最大2, back最大1, head最大1, aura最大1）
     const gearGrid = document.getElementById("coordGearGrid");
     gearGrid.innerHTML = "";
     COORD_GEARS.forEach(g => {
@@ -4749,8 +5471,7 @@
           appData.diamond -= g.cost.diamond;
           if (!appData.craftedGears) appData.craftedGears = [];
           appData.craftedGears.push(g.id);
-          if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
-          appData.heroCoord.gears.push(g.id);
+          equipHeroGearWithSlotLimit(g);
           triggerJuice(true);
           saveData(); renderCoordModal(); renderAll();
           showToast(`⚔️ 新装備「${g.name}」を開発・装備しました！`);
@@ -4760,13 +5481,32 @@
         btn.addEventListener("click", () => {
           if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
           const idx = appData.heroCoord.gears.indexOf(g.id);
-          if (idx >= 0) appData.heroCoord.gears.splice(idx, 1);
-          else appData.heroCoord.gears.push(g.id);
+          if (idx >= 0) {
+            appData.heroCoord.gears.splice(idx, 1);
+          } else {
+            equipHeroGearWithSlotLimit(g);
+          }
           saveData(); renderCoordModal(); renderAll();
         });
       }
       gearGrid.appendChild(btn);
     });
+  }
+
+  function equipHeroGearWithSlotLimit(gearObj) {
+    if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
+    const slot = gearObj.slot || "weapon";
+    const maxAllowed = slot === "weapon" ? 2 : 1;
+    const sameSlotIds = appData.heroCoord.gears.filter(id => {
+      const def = COORD_GEARS.find(x => x.id === id);
+      return def && def.slot === slot;
+    });
+    if (sameSlotIds.length >= maxAllowed) {
+      const removeId = sameSlotIds[0];
+      appData.heroCoord.gears = appData.heroCoord.gears.filter(id => id !== removeId);
+      showToast(`部位上限（${slot === "weapon" ? "武器2枠" : "1枠"}）のため古い装備と入れ替えました`);
+    }
+    appData.heroCoord.gears.push(gearObj.id);
   }
 
   document.getElementById("btnOpenCoord").addEventListener("click", () => {
@@ -4839,9 +5579,14 @@
   document.getElementById("btnSpinRoulette").addEventListener("click", spinRoulette);
 
   document.getElementById("btnResetRepeating").addEventListener("click", () => {
-    appData.quests.forEach(q => { if (q.scheduleType !== "spot") q.completed = false; });
+    appData.quests.forEach(q => {
+      if (q.scheduleType !== "spot" && q.scheduleType !== "deadline") {
+        q.completed = false;
+        q.completedDate = "";
+      }
+    });
     saveData(); renderAll();
-    showToast("繰り返しクエストをリセットしました");
+    showToast("繰り返しクエストを復活させました");
   });
 
   document.getElementById("pullGacha1Btn").addEventListener("click", () => executeGachaPulls(1));
@@ -4872,6 +5617,7 @@
     const t = e.target.value;
     document.getElementById("weeklyInputGroup").style.display = t === "weekly" ? "block" : "none";
     document.getElementById("monthlyDayInputGroup").style.display = t === "monthlyDay" ? "block" : "none";
+    document.getElementById("deadlineInputGroup").style.display = t === "deadline" ? "block" : "none";
   });
   document.querySelectorAll(".day-chip").forEach(chip => {
     chip.addEventListener("click", () => chip.classList.toggle("selected"));
@@ -4882,14 +5628,664 @@
     const scheduleType = document.getElementById("inputScheduleType").value;
     const days = Array.from(document.querySelectorAll(".day-chip.selected")).map(el => Number(el.dataset.day));
     const dayOfMonth = parseInt(document.getElementById("inputMonthlyDay").value, 10) || 1;
+    const deadlineDate = document.getElementById("inputDeadlineDate").value || getLocalDateStr(new Date());
     const tier = document.getElementById("inputQuestTier").value;
     const rewards = tier === "easy" ? { exp: 15, time: 5, money: 100 } : (tier === "hard" ? { exp: 60, time: 20, money: 500 } : { exp: 30, time: 10, money: 200 });
-    appData.quests.push({ id: Date.now(), name, scheduleType, days, dayOfMonth, ...rewards, completed: false });
+    appData.quests.push({ id: Date.now(), name, scheduleType, days, dayOfMonth, deadlineDate, ...rewards, completed: false });
     saveData(); renderAll();
     document.getElementById("questModal").classList.remove("active");
     showToast("新しいクエストを追加しました！");
   });
 
+  // 朝ルーティンセット展開ボタン
+  document.getElementById("btnDeployRoutine").addEventListener("click", () => {
+    const routineItems = [
+      { name: "☀️ 朝のコップ1杯の水＆体重測定", exp: 15, time: 5, money: 100 },
+      { name: "💪 朝のストレッチ・筋トレ10分", exp: 30, time: 10, money: 200 },
+      { name: "📦 メルカリ・出品チェック", exp: 30, time: 10, money: 200 }
+    ];
+    routineItems.forEach((r, i) => {
+      appData.quests.unshift({ id: Date.now() + i, name: r.name, scheduleType: "spot", exp: r.exp, time: r.time, money: r.money, completed: false });
+    });
+    triggerJuice(false);
+    saveData(); renderAll();
+    showToast("🔄 朝ルーティン3タスクを展開しました！");
+  });
+
+  // 主人公・相棒の名前変更モーダル制御
+  let renameTarget = { type: "hero", id: null };
+  function openRenameModal(type, id = null, currentName = "") {
+    renameTarget = { type, id };
+    document.getElementById("renameModalTitle").textContent = type === "hero" ? "✏️ 主人公の名前を変更" : "✏️ 相棒のニックネームを変更";
+    document.getElementById("inputRenameVal").value = currentName;
+    document.getElementById("renameModal").classList.add("active");
+  }
+  document.getElementById("heroLevelPill").addEventListener("click", () => openRenameModal("hero", null, appData.heroName || "開拓者"));
+  document.getElementById("btnCancelRename").addEventListener("click", () => document.getElementById("renameModal").classList.remove("active"));
+  document.getElementById("btnSaveRename").addEventListener("click", () => {
+    const val = document.getElementById("inputRenameVal").value.trim();
+    if (!val) return;
+    if (renameTarget.type === "hero") {
+      appData.heroName = val;
+    } else if (renameTarget.type === "buddy" && renameTarget.id) {
+      if (!appData.buddyNicknames) appData.buddyNicknames = {};
+      appData.buddyNicknames[renameTarget.id] = val;
+      openBuddyDetailModal(renameTarget.id);
+    }
+    saveData(); renderAll();
+    document.getElementById("renameModal").classList.remove("active");
+    showToast(`✏️ 名前を「${val}」に変更しました！`);
+  });
+
+  // 拠点施設専用モーダル（鍛冶屋売買 / ジム放置育成 / 金庫利子 / マイホーム戦績）
+  let currentFacilityId = "forge";
+  let forgeShopMode = "buy";
+
+  function openFacilityModal(bId) {
+    currentFacilityId = bId;
+    const def = BUILDINGS_DEF.find(x => x.id === bId) || BUILDINGS_DEF[0];
+    const lv = appData.buildings[bId] || 0;
+    document.getElementById("facilityModalTitle").textContent = `${def.name} (Lv.${lv})`;
+    renderFacilityModalBody();
+    document.getElementById("facilityModal").classList.add("active");
+  }
+
+  function renderFacilityModalBody() {
+    const body = document.getElementById("facilityModalBody");
+    const lv = appData.buildings[currentFacilityId] || 0;
+
+    if (currentFacilityId === "forge") {
+      body.innerHTML = `
+        <div class="facility-tab-row">
+          <button type="button" class="facility-tab-btn ${forgeShopMode === "buy" ? "active" : ""}" id="btnForgeBuyTab">🛒 買う（相棒装備・アメ）</button>
+          <button type="button" class="facility-tab-btn ${forgeShopMode === "sell" ? "active" : ""}" id="btnForgeSellTab">💰 売る（余剰素材換金）</button>
+        </div>
+        <div id="forgeShopContent" style="max-height:52vh; overflow-y:auto;"></div>
+      `;
+      body.querySelector("#btnForgeBuyTab").addEventListener("click", () => { forgeShopMode = "buy"; renderFacilityModalBody(); });
+      body.querySelector("#btnForgeSellTab").addEventListener("click", () => { forgeShopMode = "sell"; renderFacilityModalBody(); });
+
+      const shopEl = body.querySelector("#forgeShopContent");
+      if (forgeShopMode === "buy") {
+        const owned = appData.ownedBuddyGears || [];
+        let html = `<div style="font-size:0.72rem; color:#94a3b8; margin-bottom:6px;">鍛冶Lvが上がると強力な相棒装備やアメが解放されます！</div>`;
+        BUDDY_GEARS_DEF.forEach(g => {
+          const unlocked = lv >= g.forgeReqLv;
+          const isOwned = owned.includes(g.id);
+          html += `
+            <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; opacity:${unlocked ? 1 : 0.5};">
+              <div>
+                <div style="font-size:0.8rem; font-weight:900; color:#fff;">${g.name} <span style="font-size:0.64rem; color:#fde047;">(要鍛冶Lv.${g.forgeReqLv})</span></div>
+                <div style="font-size:0.66rem; color:#6ee7b7;">${g.perkText}</div>
+                <div style="font-size:0.64rem; color:#94a3b8;">価格：🪵${g.cost.wood} 🪨${g.cost.iron}${g.cost.diamond ? ` 💎${g.cost.diamond}` : ""}</div>
+              </div>
+              <button type="button" class="buy-bgear-btn" data-gid="${g.id}" style="background:${isOwned ? "#10b981" : "#f59e0b"}; color:#000; border:none; border-radius:8px; padding:6px 10px; font-size:0.72rem; font-weight:900; cursor:pointer;" ${(!unlocked || isOwned) ? "disabled" : ""}>
+                ${isOwned ? "購入済" : (unlocked ? "購入" : "未解放")}
+              </button>
+            </div>
+          `;
+        });
+        html += `
+          <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:0.8rem; font-weight:900; color:#fff;">🍬 けいけんちアメM (+150EXP)</div>
+              <div style="font-size:0.64rem; color:#94a3b8;">価格：🪵5 🪨5</div>
+            </div>
+            <button type="button" id="btnBuyCandyM" style="background:#38bdf8; color:#000; border:none; border-radius:8px; padding:6px 10px; font-size:0.72rem; font-weight:900; cursor:pointer;">購入</button>
+          </div>
+        `;
+        shopEl.innerHTML = html;
+        shopEl.querySelectorAll(".buy-bgear-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = BUDDY_GEARS_DEF.find(x => x.id === btn.dataset.gid);
+            if (!g || appData.wood < g.cost.wood || appData.iron < g.cost.iron || appData.diamond < g.cost.diamond) {
+              showToast("素材が足りません！"); return;
+            }
+            appData.wood -= g.cost.wood; appData.iron -= g.cost.iron; appData.diamond -= g.cost.diamond;
+            if (!appData.ownedBuddyGears) appData.ownedBuddyGears = [];
+            appData.ownedBuddyGears.push(g.id);
+            triggerJuice(true); saveData(); renderAll(); renderFacilityModalBody();
+            showToast(`⚒️ 相棒装備「${g.name}」を購入しました！図鑑から装備できます`);
+          });
+        });
+        shopEl.querySelector("#btnBuyCandyM").addEventListener("click", () => {
+          if (appData.wood < 5 || appData.iron < 5) { showToast("素材が足りません！"); return; }
+          appData.wood -= 5; appData.iron -= 5;
+          if (!appData.expCandies) appData.expCandies = { S: 0, M: 0, L: 0 };
+          appData.expCandies.M = (appData.expCandies.M || 0) + 1;
+          saveData(); renderAll();
+          showToast("🍬 けいけんちアメMを購入しました！");
+        });
+      } else {
+        shopEl.innerHTML = `
+          <div style="font-size:0.72rem; color:#94a3b8; margin-bottom:8px;">余った素材を売却して自由お小遣いや召喚石に換金できます。</div>
+          <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><div style="font-size:0.8rem; font-weight:800;">🪵 木材 5個を売却</div><div style="font-size:0.68rem; color:#fde047;">換金額：＋150円 ＆ 🔮+15</div></div>
+            <button type="button" id="btnSellWood" style="background:#10b981; color:#000; border:none; border-radius:8px; padding:6px 12px; font-weight:900; font-size:0.74rem; cursor:pointer;">売却</button>
+          </div>
+          <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><div style="font-size:0.8rem; font-weight:800;">🪨 鉄鉱石 5個を売却</div><div style="font-size:0.68rem; color:#fde047;">換金額：＋250円 ＆ 🔮+25</div></div>
+            <button type="button" id="btnSellIron" style="background:#10b981; color:#000; border:none; border-radius:8px; padding:6px 12px; font-weight:900; font-size:0.74rem; cursor:pointer;">売却</button>
+          </div>
+          <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><div style="font-size:0.8rem; font-weight:800;">💎 ダイヤ 1個を売却</div><div style="font-size:0.68rem; color:#fde047;">換金額：＋800円 ＆ 🔮+80</div></div>
+            <button type="button" id="btnSellDia" style="background:#10b981; color:#000; border:none; border-radius:8px; padding:6px 12px; font-weight:900; font-size:0.74rem; cursor:pointer;">売却</button>
+          </div>
+        `;
+        shopEl.querySelector("#btnSellWood").addEventListener("click", () => {
+          if (appData.wood < 5) { showToast("木材が足りません"); return; }
+          appData.wood -= 5; appData.rewardMoney += 150; appData.crystal += 15;
+          saveData(); renderAll(); showToast("💰 木材5個を売却し +150円 ＆ 🔮+15獲得！");
+        });
+        shopEl.querySelector("#btnSellIron").addEventListener("click", () => {
+          if (appData.iron < 5) { showToast("鉄鉱石が足りません"); return; }
+          appData.iron -= 5; appData.rewardMoney += 250; appData.crystal += 25;
+          saveData(); renderAll(); showToast("💰 鉄鉱石5個を売却し +250円 ＆ 🔮+25獲得！");
+        });
+        shopEl.querySelector("#btnSellDia").addEventListener("click", () => {
+          if (appData.diamond < 1) { showToast("ダイヤが足りません"); return; }
+          appData.diamond -= 1; appData.rewardMoney += 800; appData.crystal += 80;
+          saveData(); renderAll(); showToast("💰 ダイヤ1個を売却し +800円 ＆ 🔮+80獲得！");
+        });
+      }
+    } else if (currentFacilityId === "gym") {
+      const maxSlots = Math.min(5, 1 + Math.floor(lv / 5));
+      const expPerHour = 25 + lv * 10;
+      const slots = appData.gymTrainingSlots || [];
+      let totalPendingExp = 0;
+      slots.forEach(s => {
+        const hrs = Math.max(0, (Date.now() - s.startTime) / 3600000);
+        totalPendingExp += Math.floor(hrs * expPerHour);
+      });
+
+      let html = `
+        <div style="background:#090d16; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:8px;">
+          <div style="font-size:0.76rem; color:#6ee7b7; font-weight:800;">🏋️ 放置育成枠：${slots.length} / ${maxSlots}枠（毎時 +${expPerHour} EXP）</div>
+          <div style="font-size:0.66rem; color:#94a3b8; margin-top:2px;">控えの相棒を預けておくと時間経過で自動レベルアップします（ジムLv5ごとに枠増加）</div>
+          <button type="button" id="btnClaimGymExp" style="width:100%; margin-top:7px; background:linear-gradient(90deg,#10b981,#38bdf8); color:#000; border:none; border-radius:8px; padding:8px; font-weight:900; font-size:0.78rem; cursor:pointer;" ${totalPendingExp <= 0 ? "disabled" : ""}>
+            ✨ 溜まった経験値をまとめて回収（計 +${totalPendingExp} EXP）
+          </button>
+        </div>
+      `;
+
+      for (let i = 0; i < maxSlots; i++) {
+        const slot = slots[i];
+        if (slot) {
+          const m = MONSTER_DEX.find(x => x.id === slot.monsterId) || MONSTER_DEX[0];
+          const pend = Math.floor(Math.max(0, (Date.now() - slot.startTime) / 3600000) * expPerHour);
+          html += `
+            <div class="edit-row-card" style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${renderMonsterSvg(m, 36, getBuddyLevel(m.id))}
+                <div>
+                  <div style="font-size:0.78rem; font-weight:800;">${getMonsterDisplayName(m.id)} (Lv.${getBuddyLevel(m.id)})</div>
+                  <div style="font-size:0.66rem; color:#fde047;">トレーニング中（蓄積 +${pend} EXP）</div>
+                </div>
+              </div>
+              <button type="button" class="remove-gym-btn" data-idx="${i}" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 8px; font-size:0.7rem; font-weight:bold; cursor:pointer;">外す</button>
+            </div>
+          `;
+        } else {
+          const availableIds = (appData.unlockedIds || []).filter(id => !slots.some(s => s.monsterId === id));
+          html += `
+            <div class="edit-row-card" style="display:flex; gap:6px; align-items:center;">
+              <select class="select-gym-mon" style="flex:1; background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.74rem;">
+                ${availableIds.map(id => `<option value="${id}">${getMonsterDisplayName(id)} (Lv.${getBuddyLevel(id)})</option>`).join("")}
+              </select>
+              <button type="button" class="add-gym-btn" style="background:#f59e0b; color:#000; border:none; border-radius:6px; padding:6px 10px; font-size:0.72rem; font-weight:900; cursor:pointer;" ${availableIds.length === 0 ? "disabled" : ""}>預ける</button>
+            </div>
+          `;
+        }
+      }
+      body.innerHTML = html;
+
+      body.querySelector("#btnClaimGymExp").addEventListener("click", () => {
+        if (totalPendingExp <= 0) return;
+        slots.forEach(s => {
+          const gain = Math.floor(Math.max(0, (Date.now() - s.startTime) / 3600000) * expPerHour);
+          if (gain > 0) {
+            appData.buddyExpMap[s.monsterId] = (appData.buddyExpMap[s.monsterId] || 0) + gain;
+            s.startTime = Date.now();
+          }
+        });
+        triggerJuice(true); saveData(); renderAll(); renderFacilityModalBody();
+        showToast(`🏋️ ジム育成完了！計 +${totalPendingExp} EXP を獲得しました！`);
+      });
+
+      body.querySelectorAll(".add-gym-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sel = btn.parentElement.querySelector(".select-gym-mon");
+          if (!sel || !sel.value) return;
+          if (!appData.gymTrainingSlots) appData.gymTrainingSlots = [];
+          appData.gymTrainingSlots.push({ monsterId: Number(sel.value), startTime: Date.now() });
+          saveData(); renderFacilityModalBody();
+          showToast("🏋️ ジムに相棒を預けました！");
+        });
+      });
+
+      body.querySelectorAll(".remove-gym-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const s = appData.gymTrainingSlots[idx];
+          if (s) {
+            const gain = Math.floor(Math.max(0, (Date.now() - s.startTime) / 3600000) * expPerHour);
+            if (gain > 0) appData.buddyExpMap[s.monsterId] = (appData.buddyExpMap[s.monsterId] || 0) + gain;
+            appData.gymTrainingSlots.splice(idx, 1);
+            saveData(); renderAll(); renderFacilityModalBody();
+          }
+        });
+      });
+    } else if (currentFacilityId === "vault") {
+      const interestRate = Math.min(25, 5 + lv);
+      const dep = appData.vaultDeposits || { wood: 0, iron: 0, diamond: 0, crystal: 0, lastInterestDate: getLocalDateStr(new Date()) };
+      const todayStr = getLocalDateStr(new Date());
+      const daysElapsed = Math.max(0, Math.floor((new Date(todayStr) - new Date(dep.lastInterestDate || todayStr)) / 86400000));
+      const mult = Math.pow(1 + interestRate / 100, daysElapsed) - 1;
+      const intW = Math.floor(dep.wood * mult);
+      const intI = Math.floor(dep.iron * mult);
+      const intC = Math.floor(dep.crystal * mult);
+      const hasInterest = daysElapsed >= 1 && (intW > 0 || intI > 0 || intC > 0);
+
+      body.innerHTML = `
+        <div style="background:#090d16; border:1px solid #fbbf24; border-radius:10px; padding:10px; margin-bottom:8px;">
+          <div style="font-size:0.78rem; color:#fde047; font-weight:900;">💰 金庫金利：日利 ${interestRate}%（金庫Lvごとに+1%UP）</div>
+          <div style="font-size:0.68rem; color:#cbd5e1; margin-top:3px;">預け入れ残高：🪵${dep.wood} / 🪨${dep.iron} / 🔮${dep.crystal}</div>
+          <button type="button" id="btnClaimVaultInterest" style="width:100%; margin-top:7px; background:linear-gradient(90deg,#fbbf24,#f59e0b); color:#000; border:none; border-radius:8px; padding:8px; font-weight:900; font-size:0.78rem; cursor:pointer;" ${!hasInterest ? "disabled" : ""}>
+            ${hasInterest ? `✨ 利子を受け取る（🪵+${intW} 🪨+${intI} 🔮+${intC}）` : "⏳ 明日になると日利が発生します"}
+          </button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button type="button" id="btnDepWood" class="btn-save" style="font-size:0.74rem;">🪵 木材10預ける</button>
+          <button type="button" id="btnWithWood" class="btn-cancel" style="font-size:0.74rem;">🪵 木材全引出</button>
+          <button type="button" id="btnDepIron" class="btn-save" style="font-size:0.74rem;">🪨 鉄鉱石10預ける</button>
+          <button type="button" id="btnWithIron" class="btn-cancel" style="font-size:0.74rem;">🪨 鉄鉱石全引出</button>
+          <button type="button" id="btnDepCry" class="btn-save" style="font-size:0.74rem; background:#a855f7; color:#fff;">🔮 召喚石100預ける</button>
+          <button type="button" id="btnWithCry" class="btn-cancel" style="font-size:0.74rem;">🔮 召喚石全引出</button>
+        </div>
+      `;
+
+      body.querySelector("#btnClaimVaultInterest").addEventListener("click", () => {
+        if (!hasInterest) return;
+        appData.wood += intW; appData.iron += intI; appData.crystal += intC;
+        dep.lastInterestDate = todayStr;
+        triggerJuice(true); saveData(); renderAll(); renderFacilityModalBody();
+        showToast(`💰 金庫利子受取！🪵+${intW} 🪨+${intI} 🔮+${intC}！`);
+      });
+      body.querySelector("#btnDepWood").addEventListener("click", () => {
+        if (appData.wood < 10) { showToast("木材が10個必要です"); return; }
+        appData.wood -= 10; dep.wood += 10; saveData(); renderAll(); renderFacilityModalBody();
+      });
+      body.querySelector("#btnWithWood").addEventListener("click", () => {
+        appData.wood += dep.wood; dep.wood = 0; saveData(); renderAll(); renderFacilityModalBody();
+      });
+      body.querySelector("#btnDepIron").addEventListener("click", () => {
+        if (appData.iron < 10) { showToast("鉄鉱石が10個必要です"); return; }
+        appData.iron -= 10; dep.iron += 10; saveData(); renderAll(); renderFacilityModalBody();
+      });
+      body.querySelector("#btnWithIron").addEventListener("click", () => {
+        appData.iron += dep.iron; dep.iron = 0; saveData(); renderAll(); renderFacilityModalBody();
+      });
+      body.querySelector("#btnDepCry").addEventListener("click", () => {
+        if (appData.crystal < 100) { showToast("召喚石が100個必要です"); return; }
+        appData.crystal -= 100; dep.crystal += 100; saveData(); renderAll(); renderFacilityModalBody();
+      });
+      body.querySelector("#btnWithCry").addEventListener("click", () => {
+        appData.crystal += dep.crystal; dep.crystal = 0; saveData(); renderAll(); renderFacilityModalBody();
+      });
+    } else {
+      const perks = getTotalBuddyPerks();
+      const totalActions = Object.values(appData.actionLogs || {}).reduce((a, b) => a + b.length, 0);
+      const totalMeals = Object.values(appData.mealLogs || {}).reduce((a, b) => a + b.length, 0);
+      const isPump = isCaloriePumpUpActive();
+      body.innerHTML = `
+        <div style="background:#090d16; border:1px solid #10b981; border-radius:10px; padding:10px; margin-bottom:8px;">
+          <div style="font-size:0.8rem; font-weight:900; color:#6ee7b7; margin-bottom:4px;">🏡 コンディション＆ボーナス状況</div>
+          <div style="font-size:0.72rem; color:#e2e8f0; line-height:1.6;">
+            ・食事パンプアップ：<strong>${isPump ? "🔥 発動中（全報酬1.5倍）" : "未発動（前日のカロリー＆P達成で発動）"}</strong><br>
+            ・連続ログインボーナス：<strong>+${Math.min(100, (appData.streak || 0) * 5)}% EXP</strong><br>
+            ・マイホームLvボーナス：<strong>+${lv * 8}% EXP</strong><br>
+            ・図鑑進化パッシブ合計：<strong>EXP+${perks.expPct}% / 木材+${perks.wood} / 鉄+${perks.iron} / 召喚石+${perks.crystal} / 自由時間+${perks.time}分 / お小遣い+${perks.money}円</strong>
+          </div>
+        </div>
+        <div style="background:#090d16; border:1px solid #38bdf8; border-radius:10px; padding:10px;">
+          <div style="font-size:0.8rem; font-weight:900; color:#bae6fd; margin-bottom:4px;">📊 累計努力レポート</div>
+          <div style="font-size:0.74rem; color:#cbd5e1; line-height:1.6;">
+            ・累計タスク＆行動達成数：<strong>${totalActions} 回</strong><br>
+            ・累計食事ログ記録回数：<strong>${totalMeals} 回</strong><br>
+            ・週間レイドボス討伐数：<strong>${appData.raidDefeatedCount || 0} 体</strong>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  document.getElementById("btnCloseFacility").addEventListener("click", () => document.getElementById("facilityModal").classList.remove("active"));
+  document.getElementById("btnCloseFacilityTop").addEventListener("click", () => document.getElementById("facilityModal").classList.remove("active"));
+
+  // 相棒詳細モーダル（5属性・ポケモン準拠6ステータス・3技[物理/特殊/変化]・装備・色違い切替・アメ育成・ニックネーム）
+  function openBuddyDetailModal(mId) {
+    const m = MONSTER_DEX.find(x => x.id === mId) || MONSTER_DEX[0];
+    const st = getMonsterStats(mId);
+    const attrObj = ATTR_DEFS[m.attr] || ATTR_DEFS.fire;
+    const isBuddy = appData.buddyId === mId;
+    const hasShiny = (appData.shinyUnlockedIds || []).includes(mId);
+    const isShinyActive = (appData.shinyActiveIds || []).includes(mId);
+    const candies = appData.expCandies || { S: 0, M: 0, L: 0 };
+    const ownedGears = appData.ownedBuddyGears || [];
+    const equippedGears = (appData.buddyGearsMap && appData.buddyGearsMap[mId]) || [];
+    const skills = m.skills || [
+      { name: m.skill1, cat: "physical", power: 80, desc: "物理攻撃" },
+      { name: m.skill2, cat: "special", power: 105, desc: "特殊攻撃" },
+      { name: "いやしの光", cat: "status", power: 0, effect: "heal", val: 0.35, desc: "HPを35%回復" }
+    ];
+
+    const body = document.getElementById("buddyDetailBody");
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div>
+          <span class="attr-badge ${attrObj.cls}">${attrObj.label}</span>
+          <span style="font-weight:900; color:#fff; font-size:0.95rem; margin-left:4px;">${getMonsterDisplayName(mId)}</span>
+        </div>
+        <button type="button" id="btnRenameBuddy" style="background:rgba(251,191,36,0.2); border:1px solid #fbbf24; color:#fde047; border-radius:6px; padding:3px 8px; font-size:0.7rem; font-weight:bold; cursor:pointer;">✏️ 名前変更</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:9px; margin-bottom:8px;">
+        <div>${renderMonsterSvg(m, 72, st.lv)}</div>
+        <div style="flex:1; font-size:0.7rem;">
+          <div style="color:#fde047; font-weight:900; margin-bottom:3px;">Lv.${st.lv}（第${st.stage}形態 / ${m.rarity}）</div>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:2px 6px; color:#e2e8f0;">
+            <span>❤️ HP: <strong>${st.hp}</strong></span>
+            <span>💨 すばやさ: <strong>${st.spd}</strong></span>
+            <span>⚔️ こうげき: <strong>${st.atk}</strong></span>
+            <span>🛡️ ぼうぎょ: <strong>${st.def}</strong></span>
+            <span>🔮 とくこう: <strong>${st.spAtk}</strong></span>
+            <span>✨ とくぼう: <strong>${st.spDef}</strong></span>
+          </div>
+          <div style="color:#6ee7b7; margin-top:4px; font-size:0.66rem;">育成特典：${m.perkLabel} +${m.perkVal[0]}（Lv.3）/ +${m.perkVal[1]}（Lv.6）</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem; color:#93c5fd; font-weight:bold; margin-bottom:4px;">⚡ 習得技（タップで威力・分類・効果詳細を表示）</div>
+      <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">
+        ${skills.map((sk, idx) => `
+          <button type="button" class="skill-card-btn inspect-skill-btn" data-sidx="${idx}">
+            ${renderSkillCategoryBadge(sk.cat, 20)}
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.76rem; font-weight:900; color:#fff;">${sk.name} <span style="font-size:0.64rem; color:#fde047;">[${getSkillCategoryLabel(sk.cat)}]</span></div>
+              <div style="font-size:0.64rem; color:#94a3b8;">${sk.cat === "status" ? sk.desc : `威力：${sk.power} ／ ${sk.desc}`}</div>
+            </div>
+            <span style="font-size:0.68rem; color:#38bdf8;">詳細▶</span>
+          </button>
+        `).join("")}
+      </div>
+      <div id="skillDetailInspector" style="display:none; background:rgba(56,189,248,0.14); border:1px solid #38bdf8; border-radius:8px; padding:7px 9px; font-size:0.72rem; color:#e0f2fe; margin-bottom:8px;"></div>
+
+      ${hasShiny ? `
+        <button type="button" id="btnToggleShinyColor" style="width:100%; background:linear-gradient(90deg,#ec4899,#fbbf24); color:#000; border:none; border-radius:8px; padding:7px; font-weight:900; font-size:0.76rem; cursor:pointer; margin-bottom:8px;">
+          ✨ 色違いカラー切替（現在：${isShinyActive ? "✨色違い表示中" : "通常カラー表示中"}）
+        </button>
+      ` : ""}
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px;">
+        <button type="button" class="use-candy-btn" data-size="S" style="background:#1e293b; border:1px solid #38bdf8; color:#fff; border-radius:7px; padding:6px 3px; font-size:0.68rem; font-weight:800; cursor:pointer;" ${(candies.S||0)<=0?"disabled":""}>🍬アメS (+50)<br>所持:${candies.S||0}</button>
+        <button type="button" class="use-candy-btn" data-size="M" style="background:#1e293b; border:1px solid #a855f7; color:#fff; border-radius:7px; padding:6px 3px; font-size:0.68rem; font-weight:800; cursor:pointer;" ${(candies.M||0)<=0?"disabled":""}>🍬アメM (+150)<br>所持:${candies.M||0}</button>
+        <button type="button" class="use-candy-btn" data-size="L" style="background:#1e293b; border:1px solid #fbbf24; color:#fff; border-radius:7px; padding:6px 3px; font-size:0.68rem; font-weight:800; cursor:pointer;" ${(candies.L||0)<=0?"disabled":""}>🍬アメL (+400)<br>所持:${candies.L||0}</button>
+      </div>
+
+      <div style="font-size:0.72rem; color:#cbd5e1; font-weight:bold; margin-bottom:4px;">📿 相棒の装備・持ち物（最大2つまで）</div>
+      <div class="coord-grid" style="margin-bottom:8px;">
+        ${ownedGears.length === 0 ? `<div style="grid-column:1/-1; font-size:0.68rem; color:#64748b;">鍛冶屋で購入した装備がここに表示されます</div>` : ownedGears.map(gid => {
+          const g = BUDDY_GEARS_DEF.find(x => x.id === gid);
+          if (!g) return "";
+          const eq = equippedGears.includes(gid);
+          return `<button type="button" class="coord-item toggle-bgear-btn ${eq ? "active" : ""}" data-gid="${gid}">${eq ? "✅ " : ""}${g.name}</button>`;
+        }).join("")}
+      </div>
+
+      <button type="button" id="btnSetAsMainBuddy" class="btn-save" style="width:100%; background:${isBuddy ? "#10b981" : "#38bdf8"};">
+        ${isBuddy ? "✅ 現在のメイン相棒に設定中" : "🐉 この幻獣をメイン相棒にする"}
+      </button>
+    `;
+
+    body.querySelector("#btnRenameBuddy").addEventListener("click", () => {
+      openRenameModal("buddy", mId, (appData.buddyNicknames && appData.buddyNicknames[mId]) || m.name);
+    });
+
+    body.querySelectorAll(".inspect-skill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sk = skills[Number(btn.dataset.sidx)];
+        const insp = body.querySelector("#skillDetailInspector");
+        if (!sk || !insp) return;
+        insp.style.display = "block";
+        const specLine = sk.cat === "status"
+          ? (sk.effect === "heal" ? `回復量：最大HPの ${Math.round(sk.val * 100)}% 回復` : `ステータス変化：倍率 ×${sk.val}`)
+          : `威力：${sk.power}（${sk.cat === "physical" ? "こうげき vs ぼうぎょ" : "とくこう vs とくぼう"}）`;
+        insp.innerHTML = `<strong>${getSkillCategoryLabel(sk.cat)}「${sk.name}」</strong><br>${specLine}<br>${sk.desc}`;
+      });
+    });
+
+    if (hasShiny) {
+      body.querySelector("#btnToggleShinyColor").addEventListener("click", () => {
+        if (!appData.shinyActiveIds) appData.shinyActiveIds = [];
+        const idx = appData.shinyActiveIds.indexOf(mId);
+        if (idx >= 0) appData.shinyActiveIds.splice(idx, 1);
+        else appData.shinyActiveIds.push(mId);
+        saveData(); renderAll(); openBuddyDetailModal(mId);
+      });
+    }
+
+    body.querySelectorAll(".use-candy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sz = btn.dataset.size;
+        if ((appData.expCandies[sz] || 0) <= 0) return;
+        appData.expCandies[sz]--;
+        const add = sz === "L" ? 400 : (sz === "M" ? 150 : 50);
+        appData.buddyExpMap[mId] = (appData.buddyExpMap[mId] || 0) + add;
+        triggerJuice(false); saveData(); renderAll(); openBuddyDetailModal(mId);
+        showToast(`🍬 けいけんちアメ${sz}を使用！+${add} EXP！`);
+      });
+    });
+
+    body.querySelectorAll(".toggle-bgear-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const gid = btn.dataset.gid;
+        if (!appData.buddyGearsMap) appData.buddyGearsMap = {};
+        if (!appData.buddyGearsMap[mId]) appData.buddyGearsMap[mId] = [];
+        const list = appData.buddyGearsMap[mId];
+        const idx = list.indexOf(gid);
+        if (idx >= 0) list.splice(idx, 1);
+        else {
+          if (list.length >= 2) list.shift();
+          list.push(gid);
+        }
+        saveData(); renderAll(); openBuddyDetailModal(mId);
+      });
+    });
+
+    body.querySelector("#btnSetAsMainBuddy").addEventListener("click", () => {
+      selectBuddy(mId);
+      document.getElementById("buddyDetailModal").classList.remove("active");
+    });
+
+    document.getElementById("buddyDetailModal").classList.add("active");
+  }
+
+  document.getElementById("btnCloseBuddyDetail").addEventListener("click", () => document.getElementById("buddyDetailModal").classList.remove("active"));
+
+  // 幻獣アリーナ 5属性コマンドバトルシステム
+  let arenaState = null;
+
+  document.getElementById("btnStartArenaBattle").addEventListener("click", () => {
+    const todayKey = getLocalDateStr(new Date());
+    if (appData.arenaDate !== todayKey) {
+      appData.arenaDate = todayKey;
+      appData.arenaBattlesToday = 0;
+    }
+    if ((appData.arenaBattlesToday || 0) >= 3) {
+      showToast("本日のアリーナ挑戦回数（3回）を使い切りました！また明日挑戦しよう");
+      return;
+    }
+    appData.arenaBattlesToday++;
+    saveData(); renderAll();
+
+    const myId = appData.buddyId || 1;
+    const myMon = MONSTER_DEX.find(x => x.id === myId) || MONSTER_DEX[0];
+    const mySt = getMonsterStats(myId);
+
+    const enemyMon = MONSTER_DEX[Math.floor(Math.random() * MONSTER_DEX.length)];
+    const enemyLv = Math.max(1, mySt.lv + (Math.random() < 0.5 ? 0 : 1));
+    const eMult = (1 + (enemyLv - 1) * 0.13);
+    const enemyMaxHp = Math.round(enemyMon.baseHp * eMult);
+    const enemyAtk = Math.round(enemyMon.baseAtk * eMult);
+    const enemyDef = Math.round((enemyMon.baseDef || enemyMon.baseAtk) * eMult);
+    const enemySpAtk = Math.round((enemyMon.baseSpAtk || enemyMon.baseAtk) * eMult);
+    const enemySpDef = Math.round((enemyMon.baseSpDef || enemyMon.baseAtk) * eMult);
+
+    arenaState = {
+      myMon, mySt, myCurHp: mySt.hp, myAtkMod: 1.0, myDefMod: 1.0,
+      enemyMon, enemyLv, enemyMaxHp, enemyCurHp: enemyMaxHp, enemyAtk, enemyDef, enemySpAtk, enemySpDef, enemyAtkMod: 1.0, enemyDefMod: 1.0,
+      log: `野生の【${ATTR_DEFS[enemyMon.attr].name}】${enemyMon.name} (Lv.${enemyLv}) が現れた！`,
+      finished: false
+    };
+    renderArenaModal();
+    document.getElementById("arenaModal").classList.add("active");
+  });
+
+  function renderArenaModal() {
+    if (!arenaState) return;
+    const { myMon, mySt, myCurHp, enemyMon, enemyLv, enemyMaxHp, enemyCurHp, log, finished } = arenaState;
+    const myAttr = ATTR_DEFS[myMon.attr] || ATTR_DEFS.fire;
+    const enAttr = ATTR_DEFS[enemyMon.attr] || ATTR_DEFS.fire;
+    const myHpPct = Math.max(0, Math.round((myCurHp / mySt.hp) * 100));
+    const enHpPct = Math.max(0, Math.round((enemyCurHp / enemyMaxHp) * 100));
+    const skills = myMon.skills || [
+      { name: myMon.skill1, cat: "physical", power: 80, desc: "物理攻撃" },
+      { name: myMon.skill2, cat: "special", power: 105, desc: "特殊攻撃" },
+      { name: "いやしの光", cat: "status", power: 0, effect: "heal", val: 0.35, desc: "HP35%回復" }
+    ];
+    const typeMult = getAttrMultiplier(myMon.attr, enemyMon.attr);
+    const effBadge = typeMult > 1 ? `<span style="color:#fde047;">◎1.5x</span>` : (typeMult < 1 ? `<span style="color:#94a3b8;">△0.75x</span>` : "");
+
+    const body = document.getElementById("arenaBattleBody");
+    body.innerHTML = `
+      <div class="arena-stage">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="flex:1;">
+            <span class="attr-badge ${enAttr.cls}">${enAttr.label}</span>
+            <span style="font-size:0.78rem; font-weight:900; color:#fff;">${enemyMon.name} Lv.${enemyLv}</span>
+            <div class="arena-hp-bar-bg"><div class="arena-hp-bar-fill" style="width:${enHpPct}%; background:#ef4444;"></div></div>
+            <div style="font-size:0.65rem; color:#fca5a5;">HP: ${Math.max(0, enemyCurHp)} / ${enemyMaxHp}</div>
+          </div>
+          <div style="margin-left:8px;">${renderMonsterSvg(enemyMon, 54, enemyLv, false)}</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #334155; padding-top:8px;">
+          <div style="margin-right:8px;">${renderMonsterSvg(myMon, 54, mySt.lv)}</div>
+          <div style="flex:1;">
+            <span class="attr-badge ${myAttr.cls}">${myAttr.label}</span>
+            <span style="font-size:0.78rem; font-weight:900; color:#fff;">${getMonsterDisplayName(myMon.id)} Lv.${mySt.lv}</span>
+            <div class="arena-hp-bar-bg"><div class="arena-hp-bar-fill" style="width:${myHpPct}%;"></div></div>
+            <div style="font-size:0.65rem; color:#6ee7b7;">HP: ${Math.max(0, myCurHp)} / ${mySt.hp}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#090d16; border:1px solid #334155; border-radius:8px; padding:8px; font-size:0.74rem; color:#fde047; min-height:44px; margin-bottom:8px;">
+        ${log}
+      </div>
+
+      ${finished ? "" : `
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          ${skills.map((sk, idx) => `
+            <button type="button" class="skill-card-btn arena-use-skill-btn" data-sidx="${idx}">
+              ${renderSkillCategoryBadge(sk.cat, 20)}
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:0.76rem; font-weight:900; color:#fff;">${sk.name} ${sk.cat !== "status" ? effBadge : ""}</div>
+                <div style="font-size:0.63rem; color:#cbd5e1;">${sk.cat === "status" ? sk.desc : `威力${sk.power}（${sk.cat === "physical" ? "物理" : "特殊"}）`}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      `}
+    `;
+
+    if (!finished) {
+      body.querySelectorAll(".arena-use-skill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sk = skills[Number(btn.dataset.sidx)];
+          executeArenaTurn(sk);
+        });
+      });
+    }
+  }
+
+  function executeArenaTurn(sk) {
+    if (!arenaState || arenaState.finished || !sk) return;
+    const { myMon, mySt, enemyMon, enemyAtk, enemyDef, enemySpAtk, enemySpDef } = arenaState;
+    const typeMult = getAttrMultiplier(myMon.attr, enemyMon.attr);
+    let actionMsg = "";
+
+    if (sk.cat === "status") {
+      if (sk.effect === "heal") {
+        const healAmt = Math.round(mySt.hp * sk.val);
+        arenaState.myCurHp = Math.min(mySt.hp, arenaState.myCurHp + healAmt);
+        actionMsg = `${sk.name}！HPを ${healAmt} 回復した！`;
+      } else if (sk.effect === "buffAtk") {
+        arenaState.myAtkMod = Math.min(2.0, arenaState.myAtkMod * sk.val);
+        actionMsg = `${sk.name}！攻撃力がぐーんと上がった！`;
+      } else if (sk.effect === "buffDef") {
+        arenaState.myDefMod = Math.min(2.0, arenaState.myDefMod * sk.val);
+        actionMsg = `${sk.name}！防御力がぐーんと上がった！`;
+      } else if (sk.effect === "debuffAtk") {
+        arenaState.enemyAtkMod = Math.max(0.5, arenaState.enemyAtkMod * sk.val);
+        actionMsg = `${sk.name}！相手の攻撃力を下げた！`;
+      } else if (sk.effect === "debuffDef") {
+        arenaState.enemyDefMod = Math.max(0.5, arenaState.enemyDefMod * sk.val);
+        actionMsg = `${sk.name}！相手の防御力を下げた！`;
+      }
+    } else {
+      const atkStat = (sk.cat === "physical" ? mySt.atk : mySt.spAtk) * arenaState.myAtkMod;
+      const defStat = (sk.cat === "physical" ? enemyDef : enemySpDef) * arenaState.enemyDefMod;
+      const rawDmg = ((atkStat * (sk.power / 65)) * (atkStat / Math.max(10, defStat * 0.7))) * typeMult;
+      const dmgToEnemy = Math.max(12, Math.round(rawDmg * (0.9 + Math.random() * 0.2)));
+      arenaState.enemyCurHp -= dmgToEnemy;
+      const effTxt = typeMult > 1 ? "【効果バツグン1.5倍！】" : (typeMult < 1 ? "【いまひとつ0.75倍】" : "");
+      actionMsg = `${sk.name}！${effTxt} 敵に ${dmgToEnemy} ダメージ！`;
+    }
+
+    if (arenaState.enemyCurHp <= 0) {
+      arenaState.enemyCurHp = 0;
+      arenaState.finished = true;
+      appData.crystal += 60;
+      appData.buddyExpMap[myMon.id] = (appData.buddyExpMap[myMon.id] || 0) + 80;
+      if (!appData.expCandies) appData.expCandies = { S: 0, M: 0, L: 0 };
+      appData.expCandies.S = (appData.expCandies.S || 0) + 1;
+      arenaState.log = `🎉 ${actionMsg} 勝利報酬：🔮召喚石+60 / 相棒+80EXP / 🍬アメS+1！`;
+      triggerJuice(true); saveData(); renderAll(); renderArenaModal();
+      return;
+    }
+
+    const revMult = getAttrMultiplier(enemyMon.attr, myMon.attr);
+    const eUseSpecial = Math.random() < 0.5;
+    const eAtk = (eUseSpecial ? enemySpAtk : enemyAtk) * arenaState.enemyAtkMod;
+    const mDef = (eUseSpecial ? mySt.spDef : mySt.def) * arenaState.myDefMod;
+    const dmgToMe = Math.max(8, Math.round((eAtk * (eAtk / Math.max(10, mDef * 0.75))) * revMult * (0.85 + Math.random() * 0.2)));
+    arenaState.myCurHp -= dmgToMe;
+    if (arenaState.myCurHp <= 0) {
+      arenaState.myCurHp = 0;
+      arenaState.finished = true;
+      appData.buddyExpMap[myMon.id] = (appData.buddyExpMap[myMon.id] || 0) + 25;
+      arenaState.log = `💥 敗北…しかし健闘賞として相棒に +25 EXP が入った！`;
+      saveData(); renderAll(); renderArenaModal();
+      return;
+    }
+
+    arenaState.log = `${actionMsg} 敵の反撃で ${dmgToMe} ダメージを受けた！`;
+    renderArenaModal();
+  }
+
+  document.getElementById("btnCloseArena").addEventListener("click", () => document.getElementById("arenaModal").classList.remove("active"));
+
+  // 大目標設定モーダル
   document.getElementById("btnOpenGoalTop").addEventListener("click", () => {
     document.getElementById("inputGoalName").value = appData.goal.name;
     document.getElementById("inputGoalCurrent").value = appData.goal.current;
@@ -4905,57 +6301,48 @@
       name: document.getElementById("inputGoalName").value.trim() || "大目標",
       current: parseFloat(document.getElementById("inputGoalCurrent").value) || 0,
       target: parseFloat(document.getElementById("inputGoalTarget").value) || 100,
-      unit: document.getElementById("inputGoalUnit").value.trim() || "万円"
+      unit: document.getElementById("inputGoalUnit").value.trim() || ""
     };
     saveData(); renderAll();
     document.getElementById("goalModal").classList.remove("active");
     showToast("🎯 大目標を更新しました！");
   });
 
+  // ご褒美＆お小遣い消費ボタン設定保存
   document.getElementById("btnSaveRewardCfg").addEventListener("click", () => {
-    appData.rewardConfig = {
-      timeBtns: [
-        Math.max(1, parseInt(document.getElementById("cfgTime1").value, 10) || 5),
-        Math.max(1, parseInt(document.getElementById("cfgTime2").value, 10) || 10),
-        Math.max(1, parseInt(document.getElementById("cfgTime3").value, 10) || 15)
-      ],
-      moneyBtns: [
-        Math.max(1, parseInt(document.getElementById("cfgMoney1").value, 10) || 200),
-        Math.max(1, parseInt(document.getElementById("cfgMoney2").value, 10) || 500),
-        Math.max(1, parseInt(document.getElementById("cfgMoney3").value, 10) || 1000)
-      ]
-    };
+    const t1 = Math.max(1, parseInt(document.getElementById("cfgTime1").value, 10) || 5);
+    const t2 = Math.max(1, parseInt(document.getElementById("cfgTime2").value, 10) || 10);
+    const t3 = Math.max(1, parseInt(document.getElementById("cfgTime3").value, 10) || 15);
+    const m1 = Math.max(1, parseInt(document.getElementById("cfgMoney1").value, 10) || 200);
+    const m2 = Math.max(1, parseInt(document.getElementById("cfgMoney2").value, 10) || 500);
+    const m3 = Math.max(1, parseInt(document.getElementById("cfgMoney3").value, 10) || 1000);
+    appData.rewardConfig = { timeBtns: [t1, t2, t3], moneyBtns: [m1, m2, m3] };
     saveData(); renderAll();
-    showToast("⚙️ ご褒美＆お小遣いボタン設定を保存しました！");
+    showToast("⚙️ ご褒美ボタン設定を保存しました！");
   });
 
-  document.getElementById("btnCopyBackup").addEventListener("click", () => {
-    const ta = document.getElementById("backupTextarea");
-    ta.value = JSON.stringify(appData);
-    ta.select();
-    ta.setSelectionRange(0, 999999);
+  // バックアップコピー・保存・復元
+  document.getElementById("btnCopyBackup").addEventListener("click", async () => {
+    const jsonStr = JSON.stringify(appData);
+    document.getElementById("backupTextarea").value = jsonStr;
     try {
-      document.execCommand("copy");
-      showToast("📋 セーブデータをすべてコピーしました！");
+      await navigator.clipboard.writeText(jsonStr);
+      showToast("📋 セーブデータをクリップボードにコピーしました！");
     } catch (e) {
-      showToast("テキスト欄を選択してコピーしてください");
+      document.getElementById("backupTextarea").select();
+      showToast("テキストエリアを選択しました（コピーしてください）");
     }
   });
 
   document.getElementById("btnDownloadBackup").addEventListener("click", () => {
-    const dataStr = JSON.stringify(appData, null, 2);
-    document.getElementById("backupTextarea").value = JSON.stringify(appData);
-    const blob = new Blob([dataStr], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const dateTag = getLocalDateStr(new Date());
     a.href = url;
-    a.download = `life_quest_backup_${dateTag}.json`;
-    document.body.appendChild(a);
+    a.download = `life_quest_backup_${getLocalDateStr(new Date())}.json`;
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("📥 バックアップファイル(.json)を保存しました！");
+    showToast("📥 バックアップファイルを保存しました！");
   });
 
   document.getElementById("inputBackupFile").addEventListener("change", (e) => {
@@ -4965,68 +6352,64 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (parsed && typeof parsed.level === "number") {
-          appData = migrateAppData(parsed);
-          saveData(); renderAll();
-          document.getElementById("backupTextarea").value = JSON.stringify(appData);
-          showToast("✅ ファイルから最新形式へ移行・復元しました！");
-        } else {
-          showToast("無効なバックアップファイルです");
-        }
+        appData = migrateAppData(parsed);
+        saveData(); renderAll();
+        showToast("📤 ファイルからセーブデータを復元しました！");
       } catch (err) {
-        showToast("JSONファイルの読み込みに失敗しました");
+        showToast("ファイル形式が正しくありません");
       }
     };
     reader.readAsText(file);
   });
 
   document.getElementById("btnRestoreBackup").addEventListener("click", () => {
+    const raw = document.getElementById("backupTextarea").value.trim();
+    if (!raw) return;
     try {
-      const parsed = JSON.parse(document.getElementById("backupTextarea").value.trim());
-      if (parsed && typeof parsed.level === "number") {
-        appData = migrateAppData(parsed);
-        saveData(); renderAll();
-        showToast("✅ データを最新形式へ自動移行して復元しました！");
-      } else {
-        showToast("復元データの形式が正しくありません");
-      }
-    } catch (e) { showToast("復元データの形式が正しくありません"); }
+      const parsed = JSON.parse(raw);
+      appData = migrateAppData(parsed);
+      saveData(); renderAll();
+      showToast("🔄 セーブデータを復元・最新形式へ移行しました！");
+    } catch (e) {
+      showToast("バックアップ文字列の形式が正しくありません");
+    }
   });
 
-  function showToast(msg) {
-    const t = document.getElementById("toastMsg");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2300);
-  }
+  // 💧 水分摂取 +250ml ボタン
+  document.getElementById("btnAddWater250").addEventListener("click", () => {
+    const todayKey = getLocalDateStr(new Date());
+    if (appData.waterDate !== todayKey) {
+      appData.waterDate = todayKey;
+      appData.waterMl = 0;
+    }
+    appData.waterMl += 250;
+    appData.crystal += 5;
+    dealRaidDamage(15);
+    if (appData.waterMl === 2000) {
+      appData.crystal += 30;
+      dealRaidDamage(50);
+      triggerJuice(true);
+      showToast("💧 水分2,000ml達成！デトックスボーナス 🔮+30 ＆ レイド追加ダメージ！");
+    } else {
+      showToast(`💧 水分 +250ml（合計 ${appData.waterMl}ml / 🔮+5）`);
+    }
+    saveData(); renderDoingMoreSections();
+    document.getElementById("matCrystal").textContent = appData.crystal.toLocaleString();
+  });
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  (function checkUrlParams() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const expP = parseInt(params.get("exp"), 10);
-      if (!isNaN(expP) && expP > 0) {
-        grantActionRewards(expP, 10, 100, 1);
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }
-    } catch (e) {}
-  })();
+  // 📊 ボディメイクグラフ期間ソート切替イベント
+  document.querySelectorAll("#bodyRangeTabs .period-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      appData.bodyChartRange = btn.dataset.range;
+      selectedBodyPointIdx = null;
+      saveData(); renderBodyMetricsChart();
+    });
+  });
+  document.getElementById("bodyStartDate").addEventListener("change", renderBodyMetricsChart);
+  document.getElementById("bodyEndDate").addEventListener("change", renderBodyMetricsChart);
 
   checkComebackStatus();
   renderAll();
-  setInterval(() => {
-    if (appData.buildingTimers && Object.keys(appData.buildingTimers).length > 0) {
-      const craftPanel = document.getElementById("panel-craft");
-      if (craftPanel && craftPanel.classList.contains("active")) {
-        renderAll();
-      }
-    }
-  }, 1000);
 </script>
 </body>
 </html>
