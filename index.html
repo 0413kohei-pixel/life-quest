@@ -4869,6 +4869,11 @@
     if (sharedHeader) {
       sharedHeader.style.display = (target === "quest" || target === "craft") ? "block" : "none";
     }
+    const fabAddBtn = document.getElementById("btnOpenQuest");
+    if (fabAddBtn) {
+      fabAddBtn.style.display = target === "quest" ? "block" : "none";
+    }
+    document.body.style.paddingBottom = target === "quest" ? "92px" : "24px";
     if (target === "goal") {
       const cfg = appData.rewardConfig || { timeBtns: [5, 10, 15], moneyBtns: [200, 500, 1000] };
       document.getElementById("cfgTime1").value = cfg.timeBtns[0];
